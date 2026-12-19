@@ -2,9 +2,6 @@ using Il2CppInterop.Runtime;
 
 namespace FrierenPortrait;
 
-// Earlier test builds copied the blue eyes of profile 10. The user's original
-// "Def Not Frieren" is profile 12 with green eyes. The custom hair ID stays
-// stable; its three sprites now contain the lightened profile-12 hair shape.
 internal static class FrierenVisualMigration
 {
     internal static bool Normalize(UnitProfileComponentSaveData saved)

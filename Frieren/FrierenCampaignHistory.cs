@@ -10,8 +10,6 @@ namespace FrierenPortrait;
 // recruitment relaxes it (API 1.6.0).
 internal static class FrierenCampaignHistory
 {
-    // The one rule for keeping Frieren out of a candidate pool: she was already
-    // recruited in this campaign and Core enforces uniqueness here.
     internal static bool Excluded(Il2CppSystem.Guid guid)
     {
         var relaxed = !DelversCoreRuntime.UniquenessEnforced(guid.ToString());
@@ -30,7 +28,6 @@ internal static class FrierenCampaignHistory
 
     internal static void ObservePlayerUnits(RecruitHelper helper)
     {
-        // The first refresh of a session also notes which other mods patch the recruitment's methods.
         try { FrierenRecruitPatchAudit.RunOnce(); }
         catch (Exception ex) { DelversHost.Warning("FRIEREN_RECRUIT_PATCH_AUDIT_FAILED: " + ex.Message); }
         var entities = helper?._entityContainer?.GetAllEntitiesOnCampaign();
@@ -62,9 +59,6 @@ internal static class FrierenCampaignHistory
         if (clan != null) ObservePlayerUnits(entities, clan.CampaignGuid);
     }
 
-    // A player unit without a profile (the Toolkit's dummy from SpawnUnitRequested) throws a
-    // NullReferenceException inside the game's UnitEntity.ProfileKey (UnitProfileReader.GetProfileKey). It reaches managed code
-    // as an Il2CppException (catching NullReferenceException alone missed it); such a unit is no Frieren.
     private static string ProfileKeyOf(UnitEntity unit)
     {
         try { return unit.ProfileKey; }

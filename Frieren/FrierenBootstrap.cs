@@ -15,9 +15,6 @@ internal static class FrierenBootstrap
         PatchAllClasses(harmony);
     }
 
-    // Like Core: PatchAll stops at the first broken class and may only say "IL Compile Error
-    // (unknown location)". Patching class by class names every broken class and its target in
-    // one start. Any failure still leaves Frieren off: the adapter unpatches everything.
     private static void PatchAllClasses(HarmonyLib.Harmony harmony)
     {
         var failed = new List<string>();

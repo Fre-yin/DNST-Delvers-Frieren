@@ -169,7 +169,6 @@ internal static class FrierenRecruitment
         var recruited = clan != null && (clan.CurrentPopulation > state.PopulationBefore
             || (list != null && list.Count < state.CandidatesBefore && !stillListed));
         if (!recruited) return;
-        // Mark first: Frieren is recruited either way and must stay unique.
         FrierenCampaignHistory.Mark(clan.CampaignGuid);
         if (!handler.HasResearchUnlockItem(BookKey, state.BookCount, state.Map))
         {

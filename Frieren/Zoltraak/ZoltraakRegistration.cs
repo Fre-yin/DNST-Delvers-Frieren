@@ -55,7 +55,7 @@ internal static partial class Zoltraak
             DevComment_SkillFloatValues = "{0} % magic attack per hit, {1} hits, {2} s, {3} resistance per break stack, {4} s break, {5} break stacks",
             SkillType = t.SkillType,
             IsBasicAttackSkill = false,
-            // Tooltip step 1: Zoltraak's own numbers for the game's tooltip ({0} to {5}, ZoltraakTextRules).
+            // The tooltip: Zoltraak's own numbers for the game's tooltip ({0} to {5}, ZoltraakTextRules).
             FloatValues = new Il2CppStructArray<float>(TooltipValues),
             DamageType = DamageType.Magic,
             HitType = t.HitType,
@@ -69,7 +69,7 @@ internal static partial class Zoltraak
             IsDelayAdjustedByAttackSpeed = t.IsDelayAdjustedByAttackSpeed,
             StartDelay = t.StartDelay,
             EndDelay = t.EndDelay,
-            // The cooldown starts after the channel (test), so it must stay below the
+            // The cooldown starts after the channel, so it must stay below the
             // 12 s break duration for a second channel to reach 30 stacks.
             Cooldown = 10f,
             Duration = t.Duration,
@@ -90,7 +90,6 @@ internal static partial class Zoltraak
         DelversHost.Info($"FRIEREN_ZOLTRAAK_REGISTERED key={SkillKey} class={TemplateKey} area={row.AreaType} range={row.Range} cooldown={row.Cooldown}");
     }
 
-    // The class comes from the template, key and data are ours.
     internal static Skill_Base Create()
     {
         var skill = Skill_Base.Create(TemplateKey);
@@ -108,7 +107,6 @@ internal static partial class Zoltraak
         return icon;
     }
 
-    // Own drawing (no game pixels), shown through FrierenIconRegistry.
     internal static Sprite BreakIcon()
     {
         if (!breakIcon && !breakIconFailed) breakIcon = LoadIcon(BreakIconFile, 16, "Zoltraak_Break_Icon", out breakIconFailed);

@@ -6,17 +6,13 @@ namespace FrierenPortrait;
 // shared logging and coroutine services come from Core.
 public sealed class FrierenRuntime
 {
-    // The one Core API requirement of Frieren, checked by both loader adapters and the runtime.
-    // 1.6.0: UniquenessEnforced for test campaigns with free recruitment.
-    // 1.8.0: DelversSummons for Zoltraak's own and allied summons; 1.5 to 1.8 are not
-    // released yet, so DelversSummons counts to 1.8.0. A Core without it does not load Frieren.
-    public const string RequiredCoreApi = "1.8.0";
+    // The one Core API requirement of Frieren, checked by both loader adapters and the runtime. A Core without it does not load
+    // Frieren.
+    public const string RequiredCoreApi = "1.13.0";
 
-    // Measuring Zoltraak (Modding Toolkit -Only zoltraak), like Core's
-    // SetApocalypseForTest: the share of magic attack per hit in percent, only in a Core test
-    // campaign and only for that campaign. Returns the share now in effect there; outside a test
-    // campaign nothing changes and the release value comes back. BCL types only, so tools can
-    // call it through reflection.
+    // The share of magic attack per hit of Zoltraak in percent, only in a Core test campaign and only for that campaign. Returns
+    // the share now in effect there; outside a test campaign nothing changes and the release value comes back. BCL types only,
+    // so tools can call it through reflection.
     public static float SetZoltraakHitPercentForTest(float percent) => Zoltraak.SetHitPercentForTest(percent);
     internal static FrierenRuntime Instance { get; private set; }
     internal readonly PortraitAssets Assets = new();
@@ -28,7 +24,6 @@ public sealed class FrierenRuntime
     private TraitSheet registeredTraitSheet;
     private AffecterSheet registeredAffecterSheet;
     private bool busy, failed, enabled;
-    // Registration errors are caught in Fail(); the self-test reads this flag.
     internal bool Failed => failed;
     private const int RegistrationCheckInterval = 120;
     private int updatesUntilRegistrationCheck;
@@ -62,7 +57,6 @@ public sealed class FrierenRuntime
                 "frieren", IsUniqueCandidate);
             fixedTraitRegistration = DelversCoreRuntime.RegisterFixedTraits(
                 "frieren", FrierenIds.ProfileKey, FrierenFixedTraitRules.OrderedFixedTraits);
-            // Saves from Frieren 0.3.x still hold the old IDs; Core renames them on load.
             saveKeyRenames = DelversCoreRuntime.RegisterSaveKeyRenames("frieren", FrierenLegacyIds.SaveRenames);
             FrierenBootstrap.Initialize(harmony);
             enabled = true;
@@ -184,7 +178,6 @@ public sealed class FrierenRuntime
 
             Assets.Load();
             RegisterVisuals(database);
-            // Publish the selectable profile only after both states resolve successfully.
             var addedKey = false;
             try
             {
@@ -287,7 +280,6 @@ public sealed class FrierenRuntime
         coreIntegration = null;
         FrierenLifecycle.ResetSceneState();
         FrierenLocalization.ResetLifecycle();
-        // Runtime unloading would leave saved custom IDs unresolved; only free on game exit.
         Assets.Dispose();
         if (ReferenceEquals(Instance, this)) Instance = null;
     }

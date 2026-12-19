@@ -2,10 +2,9 @@ using Il2CppInterop.Runtime;
 
 namespace FrierenPortrait;
 
-// The first gameplay test build saved the archmage key as an individual trait
-// alongside the native Mage background. Affecter save entries do not store a
-// trait type, so the current Background registration reclassifies the custom
-// key automatically. Only the now-redundant Mage holder needs migration.
+// Older saves can hold the archmage key as an individual trait alongside the native Mage background. Affecter save entries do
+// not store a trait type, so the current Background registration reclassifies the custom key automatically. Only the redundant
+// Mage holder needs migration.
 internal static class FrierenLegacyTraitMigration
 {
     internal const string LegacyBackgroundKey = "AFFECTER_Mage";
@@ -48,8 +47,6 @@ internal static class FrierenLegacyTraitMigration
         }
         if (!hasArchmage || mageCount == 0) return 0;
 
-        // Build first and publish once, so an allocation/read failure cannot
-        // leave the load data half-migrated.
         var migrated = new HolderList();
         for (var i = 0; i < holders.Count; i++)
             if (holders[i]?.Key != LegacyBackgroundKey) DelversNativeList.AddValue(migrated, holders[i]);

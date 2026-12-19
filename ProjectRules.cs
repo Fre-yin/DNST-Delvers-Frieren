@@ -53,9 +53,6 @@ public enum ExtendedHotbarCompatibilityStatus
     UnknownVersion
 }
 
-// A candidate's starting items are native (key, count) tuples built by the
-// game's RecruitHelper.ParseItems from sheet strings "<key>_<count>", for
-// example "ITEM_WoodSword_1" in DS_B.0.4.23; a bare key parses to nothing.
 internal static class FrierenEquipmentRules
 {
     internal static string SheetEntry(string itemKey, string nativeSample)
@@ -88,8 +85,6 @@ internal static class FrierenRecruitmentRules
         => Math.Max(1, (int)(((long)Math.Max(0, gold) + 149) / 150));
 }
 
-// Every Frieren ID that ends up in players' saves. Renaming one needs an entry in
-// FrierenLegacyIds, otherwise existing saves lose it.
 internal static class FrierenSaveIds
 {
     internal const string ProfileKey = "UNITVISUAL_ElfSlimUnisex_10_DelversFrieren";
@@ -103,16 +98,13 @@ internal static class FrierenSaveIds
         { ProfileKey, PortraitKey, ArchmageTraitKey, BookloverTraitKey, BookloverMoodKey, BiographyKey });
 }
 
-// Up to Frieren 0.3.x these IDs used a personal name as prefix instead of "Delvers". Saves
-// still contain them, so Frieren registers the renames with Core, which rewrites them on
-// load. The old prefix is stored Base64-encoded on purpose: it should appear neither in the
-// source nor in the DLL or in logs players share.
+// IDs that Frieren renamed while saves still contain the old ones. Frieren registers the renames with Core, which rewrites them
+// on load.
 internal static class FrierenLegacyIds
 {
     internal const string CurrentPrefix = "Delvers";
     private static readonly string LegacyPrefix = Encoding.UTF8.GetString(Convert.FromBase64String("RGFubnk="));
 
-    // Name key from early development; FrierenNameMigration still replaces it.
     internal static readonly string NameKey = LegacyPrefix + "_Frieren_Name";
 
     // Old save ID to current save ID. Each old ID is the current one with the old prefix.
@@ -150,11 +142,6 @@ internal static class FrierenNameTexts
     });
 }
 
-// New-campaign start group: RecruitHelper.CreateEstablishCandidate applies the
-// player's locked traits and stats before Frieren's postfix runs, and its profile pick heeds only race, gender and
-// profile restriction and free portraits, not the
-// other locks (same line). While anything is locked,
-// Frieren is excluded unless the slot is restricted to her own profile.
 internal static class FrierenEstablishRules
 {
     internal static bool ExcludeFrieren(bool majorStatsLocked, bool mainTraitsLocked, bool subTraitsLocked,
@@ -164,8 +151,6 @@ internal static class FrierenEstablishRules
                 && string.Equals(restrictedProfileKey, FrierenUniqueCandidateRules.ProfileKey, StringComparison.Ordinal));
 }
 
-// Traits Frieren always has, in the order a fresh Frieren stores them. Core
-// restores missing ones if a save was written while this pack was inactive.
 internal static class FrierenFixedTraitRules
 {
     internal const string RaceTraitKey = "AFFECTER_Elf";
@@ -175,10 +160,6 @@ internal static class FrierenFixedTraitRules
         { RaceTraitKey, FrierenUniqueCandidateRules.BackgroundTraitKey, BookloverTraitKey });
 }
 
-// Tiles hit by Zoltraak: on the ray from the caster towards the target, one per step along the
-// major axis, radius steps long and without the caster's own tile, like the game's own line but
-// at the real angle instead of 8 directions (GridHelper.FindPositionWithDirection). Null when there is no direction or
-// no range; the skill then keeps the native line.
 internal static class ZoltraakLineRules
 {
     internal static IReadOnlyList<(int X, int Y)> Tiles(int fromX, int fromY, int toX, int toY, int radius)
@@ -195,13 +176,6 @@ internal static class ZoltraakLineRules
         return tiles;
     }
 
-    // The beam stops at the first blocked tile, like the native line of
-    // SKILL_ClingingVines (CombatUtility.GetTilesInDirection breaks on inMapData.IsBlocked).
-    // It also ends at the first enemy instead of passing through. Open are the tiles it reaches, the enemy's tile
-    // included; Blocked is the blocked tile that stopped it, Target the enemy's tile, both null
-    // when the line runs its full range. Null without a direction or range.
-    // A blocked tile that passes (the caster's own or an allied summon) lets
-    // the beam through; it counts as open and is listed in Passed.
     internal static ZoltraakTrace Trace(int fromX, int fromY, int toX, int toY, int radius, Func<int, int, bool> isBlocked,
         Func<int, int, bool> holdsTarget = null, Func<int, int, bool> passes = null)
     {
@@ -222,16 +196,11 @@ internal static class ZoltraakLineRules
         return new ZoltraakTrace(open, null, null, passed);
     }
 
-    // Why the beam ends, also the stop key of the measurement log: target (the first enemy),
-    // range (nothing in the way), rock (blocked without a building: terrain, map edge, unexplored
-    // ground), wall (a building that cannot be destroyed) or building (it takes the hit and holds
-    // the beam until it is gone, whoever owns it, like the game's Explosion).
     internal static string StopReason(bool blocked, bool hasBuilding, bool indestructible)
         => !blocked ? "range" : !hasBuilding ? "rock" : indestructible ? "wall" : "building";
 
     internal const string TargetStop = "target";
 
-    // The log's mark for a line that passed through a summon of the caster's side (pass=summon).
     internal const string SummonPass = "summon";
 }
 
@@ -249,13 +218,9 @@ internal sealed class ZoltraakTrace
     internal IReadOnlyList<(int X, int Y)> Open { get; }
     internal (int X, int Y)? Blocked { get; }
     internal (int X, int Y)? Target { get; }
-    // Blocked tiles the beam passed through, in Open as well.
     internal IReadOnlyList<(int X, int Y)> Passed { get; }
 }
 
-// The magic circle turns in the game. Both round rims stand still, only the
-// drawing inside turns (as in the rotation test of the template, rim from radius 10.5 of 32).
-// A pixel belongs to the rim when its centre lies at or beyond the radius from the image centre.
 internal static class ZoltraakCircleRules
 {
     internal const float RimRadius = 10.5f;
@@ -268,8 +233,6 @@ internal static class ZoltraakCircleRules
     }
 }
 
-// The beam's pointed start: a pixel of the width x height strip is inside when it lies within the
-// half height that grows from a two-pixel tip at x = 0 to the full beam at the last column.
 internal static class ZoltraakTaperRules
 {
     internal static bool Inside(int x, int y, int width, int height)
@@ -279,24 +242,14 @@ internal static class ZoltraakTaperRules
     }
 }
 
-// Display rules of the spell's numbers: "25 %" with a non-breaking space where the language
-// writes one (German, French, Spanish), "25%" elsewhere, never a line break inside.
 internal static class ZoltraakTextRules
 {
     internal static string Percent(float value, bool spaced)
         => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + (spaced ? " %" : "%");
 
-    // Tooltip step 1: the description names its numbers as the game's own skills do. The game's
-    // tooltip fills {n} from the skill row's FloatValues and colours the [STATUS_...] tag (Tooltip_Base.ApplyTooltipFormatText,
-    // StringTools.FormatText). {0} percent of the magic attack per hit, {1} hits, {2} seconds of the channel, {3} resistance
-    // points per break stack, {4} seconds of the break, {5} break stacks at most. Only the tooltip reads them; the channel is
-    // Frieren's own (ChannelSkills replaces the vines' routine).
     internal static float[] TooltipValues(float hitPercent, int ticks, float tickInterval, float perStack, float breakSeconds, int breakStacks)
         => new[] { hitPercent, ticks, (float)Math.Round(ticks * tickInterval, 2), perStack, breakSeconds, breakStacks };
 
-    // In the game's language order: English, Korean, French, German, Russian, Simplified and Traditional Chinese, Japanese,
-    // Spanish, Portuguese. Each language follows the phrasing of the game's own skills in it (TextKeyTable, e.g.
-    // SKILL_StrangeSeed, SKILL_CheeringHowl). The break sentence.
     internal static readonly string[] Descriptions =
     {
         "A beam with {1} hits over {2} seconds that ends at the first enemy. An obstacle in the way stops it and takes the damage if it can be destroyed. Each hit deals {0}% of [STATUS_MagicAttackPower] as magic damage. Each hit applies [AFFECTER_DelversZoltraakBreak] for {4} seconds: per stack, [STATUS_PhysicalResistance] and [STATUS_MagicResistance] fall by {3}, up to {5} stacks.",
@@ -314,7 +267,6 @@ internal static class ZoltraakTextRules
     internal static string DescriptionEnglish => Descriptions[0];
 
     internal static string DescriptionGerman => Descriptions[3];
-    // The highest {n} a text asks for; -1 without one. The row must hold more values than that ("[No_Value]" otherwise).
     internal static int HighestPlaceholder(string text)
     {
         var highest = -1;
@@ -324,8 +276,6 @@ internal static class ZoltraakTextRules
     }
 }
 
-// Zoltraak's own sounds are plain PCM WAV files (16 or 24 bit, any channel count and rate).
-// Samples come back interleaved as floats from -1 to 1, ready for AudioClip.SetData.
 internal static class ZoltraakWavRules
 {
     internal static ZoltraakWav Read(byte[] bytes)
@@ -386,19 +336,12 @@ internal sealed class ZoltraakWav
     internal float[] Samples { get; }
 }
 
-// (after a wipe, back to the menu and the save loaded again, Zoltraak looked wrong): the beam's
-// animation and the sound each run one loop, started only while none is known (animator, runner) and forgotten in its finally. A
-// loop stopped from outside never reaches that finally and would block every later start. Each loop notes a heartbeat; a known
-// loop without one for StaleSeconds counts as gone and a new one starts.
 internal static class ZoltraakLoopRules
 {
     internal const float StaleSeconds = 2f;
 
     internal static bool Stale(bool known, float now, float beat) => known && now - beat > StaleSeconds;
 
-    // (menue-pause, FAIL MN4): paused in game, to the title, loaded and played on at "Normal", the beam froze and
-    // the sounds stayed mute: the speed cache still held the pause's 0, the load sends no speed change. After every load the cache
-    // takes the campaign's own multiplier of its current speed; 1 when the campaign has none to give.
     internal static float AfterLoad(float? campaign) => campaign is float value && !float.IsNaN(value) ? Math.Max(0f, value) : 1f;
 }
 
@@ -424,9 +367,6 @@ internal static class FrierenRecruitPatchAuditRules
             + " foreign=" + (foreign == null || foreign.Count == 0 ? "-" : string.Join(",", foreign));
 }
 
-// Where Frieren's images and sounds lie (Amfi's mod loader, each mod gets its own plugin folder, so Frieren's files lie
-// next to Frieren's DLL and not next to Core's). The first folder that holds the four runtime images, in this order: Frieren's own
-// plugin folder, Core's, the old Mods folder. When none holds them, Core's folder (the error then names it), else Frieren's own.
 internal static class FrierenAssetFolderRules
 {
     internal const string SubFolder = "Frieren";

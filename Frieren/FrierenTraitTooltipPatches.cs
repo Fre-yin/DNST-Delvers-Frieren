@@ -20,7 +20,7 @@ internal static class FrierenTraitTooltipPatch
     }
 }
 
-// Show these stats like "Meister aller Magieschulen": the trait's own name without
+// Show these stats like the game's master of all magic schools: the trait's own name without
 // a value, so players discover the effect. The native stat values stay active.
 [HarmonyPatch(typeof(Tooltip_Affecter), nameof(Tooltip_Affecter.AddStatRow))]
 internal static class FrierenTraitStatRowNamePatch

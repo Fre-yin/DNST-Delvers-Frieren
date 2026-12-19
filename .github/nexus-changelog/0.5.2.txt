@@ -1,0 +1,3 @@
+Runs on Dungeon Settlers 0.4.41 (update 4, Steam build 27498443).
+Adapted to update 4: Booklover now uses the four races that remain in the game.
+Requires Delvers Core 0.5.4.

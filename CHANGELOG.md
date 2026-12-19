@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2: 19.12.2026
+
+- Läuft mit Dungeon Settlers 0.4.41 (Update 4, Steam Build 27498443).
+- An Update 4 angepasst: Bücherwurm nutzt jetzt die vier Völker, die es im Spiel noch gibt.
+- Benötigt Delvers Core 0.5.4 (Core API 1.13.0). Mit Core 0.5.3 lädt Frieren nicht.
+- Geprüft: 133 Frieren Prüfungen ohne Buildwarnungen, im Spiel zusammen mit Core 0.5.4.
+
 ## 0.5.1: 27.11.2026
 
 - Läuft im Dungeon Settlers Modded Loader auch, wenn Frieren einen eigenen Ordner hat. Bilder und Töne findet sie neben ihrer eigenen Datei.

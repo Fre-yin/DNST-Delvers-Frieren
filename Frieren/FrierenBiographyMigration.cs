@@ -1,8 +1,6 @@
 
 namespace FrierenPortrait;
 
-// Development versions left Frieren's biography empty. Fill only that empty
-// value so player-authored or future custom biographies remain untouched.
 internal static class FrierenBiographyMigration
 {
     internal static bool Normalize(UnitProfileComponentSaveData saved)

@@ -4,23 +4,6 @@ using UnityEngine;
 
 namespace FrierenPortrait;
 
-// Measurement log of Zoltraak (the share per hit is chosen after measuring
-// its DPS against a normal group and in a boss fight). Only in Core test campaigns, so players
-// never see it. Every line starts with FRIEREN_ZOLTRAAK_ and holds key=value pairs; the Modding
-// Toolkit parses them:
-//   FRIEREN_ZOLTRAAK_HIT channel= tick= target= kind=unit|building part=body|head|building
-//                        result=Normal|Critical|Guard|Miss|Immune damage= head= body= stop= [pass=]
-//   FRIEREN_ZOLTRAAK_TARGET channel= target= kind= key= hits= crits= damage= head= body=
-//                           building= break= magicResistance=
-//   FRIEREN_ZOLTRAAK_CHANNEL channel= user= percent= magicAttack= critChance= ticks= end=
-//                            targets= hits= crits= damage= head= body= building= stops= [passes=]
-// head and body are the health the hit took, damage is the game's total (shield included),
-// building the durability a building lost. stop is why the tick's line ended: range, rock,
-// wall or building. pass=summon marks a tick whose line went on through a summon of the
-// caster's side, passes counts them per channel; both are left out when
-// nothing was passed. end is complete, interrupt-<reason> or abandoned. The CHANNEL line comes
-// last. The hits are read from the DamageExecutionLog the game attaches to each damage item
-// the channel yields, so no extra hook is needed.
 internal static class ZoltraakMeasurement
 {
     private const float LogWaitSeconds = 5f;

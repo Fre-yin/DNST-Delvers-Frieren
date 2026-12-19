@@ -39,7 +39,6 @@ internal static class NativeItemReader
                 return false;
             }
 
-            // Il2CppArray: object header, bounds pointer and length precede the data.
             var first = array + 4 * IntPtr.Size;
             for (var i = 0; i < size; i++)
             {

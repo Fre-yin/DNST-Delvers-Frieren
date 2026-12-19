@@ -5,8 +5,6 @@ using DungeonSettlersDelvers.Core;
 
 namespace FrierenPortrait;
 
-// Optional loader diagnostic: inspect metadata only, without resolving or
-// patching another mod's implementation.
 internal static class FrierenMelonCompatibilityDiagnostics
 {
     private static bool reported;

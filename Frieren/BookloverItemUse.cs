@@ -35,7 +35,6 @@ internal static class BookloverItemUse
 
     internal static void MarkReadApply(IExecutionData current, string usedItemKey)
     {
-        // Every item a Booklover uses (food, potions, books) reaches this iterator.
         if (!FrierenBookloverRules.IsPossibleBookRead(usedItemKey)) return;
         var data = current?.TryCast<CustomExecutionData>()?.Data?.TryCast<RemoveCarryItemApplyData>();
         if (data?.Owner == null || data.Amount != 1 || !Booklover.HasTrait(data.Owner)) return;
@@ -125,8 +124,6 @@ internal static class BookloverItemUse
             || DataSheetManager.Instance?._affecter?.GetData(Booklover.MoodKey) == null)
             throw new InvalidOperationException("Booklover-Effekt konnte nach Buchverbrauch nicht vorbereitet werden.");
 
-        // AddProgressionValue updates both the live stat and its save record.
-        // Applying progression again would double-count existing bonuses.
         status.AddProgressionValue(StatType.MainSkillPoint, 2);
         status.AddProgressionValue(StatType.SubSkillPoint, 2);
         var mood = new AffecterApplyData(owner, Booklover.MoodKey, 1, Booklover.MoodDurationSeconds, false, owner);
@@ -208,9 +205,8 @@ internal static class BookloverReadApplyMarkPatch
     }
 }
 
-// The private Apply(RemoveCarryItemApplyData) overload has no native caller (that it lies built
-// into this virtual dispatcher is the catalog's estimate), so hook the dispatcher.
-// Only a marked reading instance reaching it authorizes the following removal event.
+// The private Apply(RemoveCarryItemApplyData) overload has no native caller, so the dispatcher is hooked. Only a marked reading
+// instance reaching it authorizes the following removal event.
 [HarmonyPatch(typeof(MainEventApplier), nameof(MainEventApplier.Apply),
     new[] { typeof(IApplyData), typeof(Il2CppSystem.Collections.Generic.List<IApplyData>) })]
 internal static class BookloverNativeConsumptionPatch

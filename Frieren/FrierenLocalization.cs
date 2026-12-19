@@ -6,7 +6,6 @@ internal static class FrierenLocalization
 {
     internal const string BiographyKey = FrierenSaveIds.BiographyKey;
     internal const string BiographyNameFormat = "<color=#E4DFDB>{0}</color>";
-    // Text keys are looked up at runtime and never saved, so they need no legacy mapping.
     internal const string TraitNameKey = "TEXTKEY_AFFECTER_DelversElfArchmage_NAME";
     internal const string TraitMasteryKey = "TEXTKEY_AFFECTER_DelversElfArchmage_MASTERY";
     internal const string TraitManaReserveKey = "TEXTKEY_AFFECTER_DelversElfArchmage_MANA_RESERVE";
@@ -123,22 +122,14 @@ internal static class FrierenLocalization
             FrierenNameTexts.ByLanguage[3], FrierenNameTexts.ByLanguage[4], FrierenNameTexts.ByLanguage[5],
             FrierenNameTexts.ByLanguage[6], FrierenNameTexts.ByLanguage[7], FrierenNameTexts.ByLanguage[8],
             FrierenNameTexts.ByLanguage[9]),
-        // Zoltraak and its break. The spell's name is written in each language's own script,
-        // like Frieren's name.
         Row(Zoltraak.NameTextKey, "Zoltraak", "졸트라크", "Zoltraak", "Zoltraak", "Зольтраак", "佐尔特拉克", "佐爾特拉克", "ゾルトラーク",
             "Zoltraak", "Zoltraak"),
-        // Short, numbers only where they decide something. The beam ends at the first enemy; an obstacle in front still
-        // catches it. Tooltip step 1:
-        // every language names the numbers as {n} from the skill row and the stats and the break as tags, filled and
-        // coloured by the game's tooltip (ZoltraakTextRules.Descriptions).
         Row(Zoltraak.DescriptionTextKey,
             ZoltraakTextRules.Descriptions[0], ZoltraakTextRules.Descriptions[1], ZoltraakTextRules.Descriptions[2], ZoltraakTextRules.Descriptions[3],
             ZoltraakTextRules.Descriptions[4], ZoltraakTextRules.Descriptions[5], ZoltraakTextRules.Descriptions[6], ZoltraakTextRules.Descriptions[7],
             ZoltraakTextRules.Descriptions[8], ZoltraakTextRules.Descriptions[9]),
         Row(Zoltraak.BreakNameTextKey, "Zoltraak Break", "졸트라크 균열", "Brèche de Zoltraak", "Zoltraakbruch", "Пролом Зольтраака",
             "佐尔特拉克破防", "佐爾特拉克破防", "ゾルトラーク崩し", "Ruptura de Zoltraak", "Ruptura de Zoltraak"),
-        // Concise text approved (ZOLTRAAK-UMSETZUNG.md, Abschnitt 10). The game keeps
-        // resistance in points, not percent (self-test, Lauf 13: "Stapel * -1.0" without %).
         Row(Zoltraak.BreakDescriptionTextKey,
             "1 point less physical and magic resistance per stack, up to 30.",
             "중첩당 물리 및 마법 저항 1 감소, 최대 30중첩.",
@@ -156,8 +147,6 @@ internal static class FrierenLocalization
     private static LanguageType registeredLanguage;
     private static string registeredName;
 
-    // The name prefixes run for every name lookup, so they read this cached text
-    // instead of the text table. Register() refreshes it on each language change.
     internal static string Name => registeredName ?? FrierenNameTexts.English;
 
     internal static void ResetLifecycle()

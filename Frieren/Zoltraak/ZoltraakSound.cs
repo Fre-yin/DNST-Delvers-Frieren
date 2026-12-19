@@ -14,7 +14,7 @@ using GameSoundManager = Il2CppRefactor.Sound.SoundManager;
 
 namespace FrierenPortrait;
 
-// Zoltraak's own sounds (ZOLTRAAK-UMSETZUNG.md, Abschnitt 13): WAV files next to the images,
+// Zoltraak's own sounds: WAV files next to the images,
 // played through the game's sound effect mixer group, so the game's effect volume, master volume
 // and background mute apply. The cast sound plays while Frieren gathers the spell, the shot when
 // the beam starts, the beam sound loops until the channel ends. Every sound is built from scratch
@@ -24,9 +24,6 @@ internal static class ZoltraakSound
 {
     internal const string Folder = "Sounds";
 
-    // The sounds a release plays, picked by ear the candidates W1, A1 and D1 under
-    // their release names (Frieren\Assets\Sounds). The QA build can swap them from its probe
-    // buttons (ZoltraakSoundProbe). ShotGameSound instead plays one of the game's own sounds.
     internal const string ReleaseCastFile = "Zoltraak_Wirken.wav";
     internal const string ReleaseShotFile = "Zoltraak_Abschuss.wav";
     internal const string ReleaseLoopFile = "Zoltraak_Dauerton.wav";
@@ -44,7 +41,6 @@ internal static class ZoltraakSound
         internal float Volume, FadeIn, Age, FadeLeft = -1f, StopAfter = -1f;
         internal Vector2 Position;
         internal bool Loop, Paused;
-        // Only the QA probe buttons play through a pause.
         internal bool IgnorePause;
     }
 
@@ -83,7 +79,6 @@ internal static class ZoltraakSound
         if (id != null && Loops.Remove(id, out var voice) && voice.FadeLeft < 0f) voice.FadeLeft = FadeOut;
     }
 
-    // True when the file loads; used by the self-test and the probe buttons.
     internal static bool Ready(string file) => Clip(file) != null;
 
     private static string PathOf(string file)
@@ -115,11 +110,6 @@ internal static class ZoltraakSound
         }
     }
 
-    // The interop's AudioClip.Create and its managed SetData for float arrays are Unity's own
-    // bodies: Create's CreateUserSound turns the clip's name into a ReadOnlySpan<char>, SetData the
-    // samples into a span, and both need ReadOnlySpan.GetPinnableReference, which the game's IL2CPP
-    // build stripped ("Method not found", Lauf 13 and 14). So the clip is built the way
-    // Create does it and name and samples go to the native calls behind it as pinned spans.
     private static AudioClip NewClip(string name, int frames, int channels, int rate)
     {
         var clip = AudioClip.Construct_Internal();
@@ -149,9 +139,8 @@ internal static class ZoltraakSound
         finally { pin.Free(); }
     }
 
-    // The wrapper's fields are read-only and its constructor is a native call, so the span is
-    // written into a struct of the same explicit layout (begin at 0, length at 8; Cecil, both
-    // loaders' interop) and handed over as the wrapper.
+    // The wrapper's fields are read-only and its constructor is a native call, so the span is written into a struct of the same
+    // explicit layout (begin at 0, length at 8) and handed over as the wrapper.
     [StructLayout(LayoutKind.Explicit)]
     private struct RawSpan
     {
@@ -165,7 +154,6 @@ internal static class ZoltraakSound
         catch (Exception) { return null; }
     }
 
-    // kind names the part (cast, shot, loop, probe-…) in the log lines.
     private static Voice Play(string kind, string file, Vector2 position, float volume, bool loop, float fadeIn, bool ignorePause = false)
     {
         var clip = Clip(file);
@@ -214,7 +202,6 @@ internal static class ZoltraakSound
 
     private static float runnerBeat;
 
-    // The one sound loop (ZoltraakLoopRules): a known loop without a heartbeat is gone and a new one starts, logged.
     private static void EnsureRunner()
     {
         if (ZoltraakLoopRules.Stale(runner != null, Time.unscaledTime, runnerBeat))

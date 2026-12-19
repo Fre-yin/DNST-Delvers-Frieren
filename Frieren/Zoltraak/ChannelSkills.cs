@@ -15,35 +15,17 @@ using ExecutionDataSequence = Il2CppSystem.Collections.Generic.IEnumerable<Il2Cp
 
 namespace FrierenPortrait;
 
-// A Core building block in waiting (ZOLTRAAK-RECHERCHE.md, "Design Alpha 2"). Nothing here may
-// refer to Frieren: Zoltraak is its first user, later it moves to Core unchanged. The probes
-// (ChannelProbes, VfxProbe) and the tick log exist only in the QA build.
-//
-// A native skill is a sequence of execution data that the game runs itself. A channel is the
-// sequence [tick 0, delay, tick 1, delay...] returned by SkillRoutine. Delegated ticks
-// (Execution.Delagate) were called but their data was never applied (probe), so every
-// tick runs inside the skill routine. A lazy Il2Cpp enumerator builds each tick only when the game
-// reaches it, so each tick finds fresh targets and can stop the channel. If that enumerator cannot
-// be registered, the ticks are built at cast time with the targets of that moment.
-//
-// The skill borrows the class of a native template skill; for registered keys its SkillRoutine is
-// replaced, so none of the template's own behaviour remains.
 internal sealed class ChannelSkillDefinition
 {
     internal string SkillKey;
     internal int Ticks;
     internal float Interval;
-    // Builds the execution data of one tick. Targets are the hostiles in the skill's area now.
     internal Func<ChannelTick, IEnumerable<IExecutionData>> Tick;
-    // Stops the remaining ticks, for example while the caster is stunned.
     internal Func<IEntity, string> InterruptReason;
-    // Optional: the tiles one tick affects, for example a line that stops at walls. Without it
-    // the skill's own area decides (GetAffectTargets).
     internal Func<ChannelTick, ChannelArea> Area;
     // Optional: called once when the game builds the skill's routine, before the first tick
     // (Index -1, no targets), for example to start a cast effect.
     internal Action<ChannelTick> Started;
-    // Optional: called once when the channel ends, after its last tick or an interrupt.
     internal Action<ChannelEnd> Finished;
 }
 
@@ -55,20 +37,15 @@ internal sealed class ChannelTick
     internal IInMapDataSupplier InMapData;
     internal SkillExecutionContext Context;
     internal UnityEngine.Vector2Int TargetPosition;
-    // The definition's own area of this tick, null when the skill's area decides.
     internal ChannelArea Area;
     internal List<IEntity> Targets;
 }
 
 internal sealed class ChannelArea
 {
-    // Tiles whose hostiles the tick hits.
     internal Il2CppSystem.Collections.Generic.List<UnityEngine.Vector2Int> Tiles;
-    // What ended the area, for the log, and the thing there that takes the hit as well
-    // (whoever owns it), for example a destructible wall.
     internal string StopReason;
     internal IEntity StopTarget;
-    // Why the area went on through a blocked tile, for the log (Zoltraak: summon), else null.
     internal string Pass;
 }
 
@@ -77,7 +54,6 @@ internal sealed class ChannelEnd
     internal ActiveSkill_Base Skill;
     internal IEntity User;
     internal int Ticks;
-    // "complete" or "interrupt-<reason>".
     internal string Reason;
 }
 
@@ -150,7 +126,6 @@ internal static class ChannelSkills
         Finish(definition, skill, user, definition.Ticks, "complete");
     }
 
-    // A start callback must never stop the cast.
     private static void Start(ChannelSkillDefinition definition, ActiveSkill_Base skill, IInMapDataSupplier inMapData,
         SkillExecutionContext context)
     {
@@ -179,7 +154,6 @@ internal static class ChannelSkills
         catch (Exception ex) { DelversHost.Warning($"DELVERS_CHANNEL_FINISH_FAILED skill={skill.Key}: {ex.Message}"); }
     }
 
-    // Hostiles on the definition's tiles, each once, plus the thing that stopped the area.
     private static List<IEntity> Targets(ChannelArea area, IInMapDataSupplier inMapData, IEntity user)
     {
         var result = new List<IEntity>();
@@ -291,7 +265,6 @@ public sealed class DelversChannelRoutine : Il2CppSystem.Object
     public void Dispose() => source = null;
 }
 
-// The template class of the prototype. In Core this becomes a patch per registered template.
 [HarmonyPatch(typeof(ClingingVinesSkill), nameof(ClingingVinesSkill.SkillRoutine))]
 internal static class ChannelSkillRoutinePatch
 {

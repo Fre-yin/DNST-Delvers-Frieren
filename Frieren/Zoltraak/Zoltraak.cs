@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace FrierenPortrait;
 
-// Zoltraak, Frieren's own spell, first version (see ZOLTRAAK-RECHERCHE.md). A channeled magic
+// Zoltraak, Frieren's own spell. A channeled magic
 // line spell that borrows the class of the native SKILL_ClingingVines: the game maps every skill
 // key to the class of exactly that name, so Skill_Base.Create is redirected for our key. The
 // channel itself (ChannelSkills) replaces the template's behaviour. Frieren keeps the spell as a
@@ -16,17 +16,12 @@ internal static partial class Zoltraak
     internal const string TemplateKey = "SKILL_ClingingVines";
     internal const string IconFile = "Zoltraak_Icon.png";
     internal const string BreakIconFile = "Zoltraak_Bruch_Symbol_16x16.png";
-    // The game reads TEXTKEY_<key>_NAME and _DESC from rows in FrierenLocalization, so no
-    // hook on the hot text lookups is needed. Name and BreakName only fill the sheet's
-    // developer comments.
     internal const string Name = "Zoltraak";
     internal const string NameTextKey = "TEXTKEY_" + SkillKey + "_NAME";
     internal const string DescriptionTextKey = "TEXTKEY_" + SkillKey + "_DESC";
     internal const string BreakNameTextKey = "TEXTKEY_" + BreakKey + "_NAME";
     internal const string BreakDescriptionTextKey = "TEXTKEY_" + BreakKey + "_DESC";
 
-    // The eight images of the spell, next to Frieren's portraits (ZoltraakBeam, icons). The pointed
-    // start and the fading end are cut from the beam segment, so they have no image of their own.
     internal static readonly string[] AssetFiles =
     {
         IconFile, BreakIconFile, "Zoltraak_Zauberkreis_32x32_5Bilder.png", "Zoltraak_Castimpuls_48x48_8Bilder.png",
@@ -38,24 +33,20 @@ internal static partial class Zoltraak
     // resistance for 12 s, at most 30 stacks (two full channels).
     internal const int Ticks = 15;
     internal const float TickInterval = 0.2f;
-    // Share of the caster's final magic attack power per hit, in percent (25 after the standard measurement, then 40). Fixed in a
-    // release; a Core test campaign may change it for measuring (SetHitPercentForTest).
+    // Share of the caster's final magic attack power per hit, in percent.
     internal const float DefaultHitPercent = 40f;
-    // Share of each hit that goes surely to the head (20 %, final word
-    // pending); the rest lands like any normal hit, which the game also sends to the head about a
-    // third of the time.
+    // Share of each hit that goes surely to the head (20 %); the rest lands like any normal hit, which
+    // the game also sends to the head about a third of the time.
     internal const float BodyShare = 0.8f;
     internal const float HeadShare = 0.2f;
     internal const string IndestructibleBuildingKey = "AFFECTER_IndestructibleBuilding";
 
     internal const string BreakKey = "AFFECTER_DelversZoltraakBreak";
-    internal const string BreakTemplateKey = "AFFECTER_Frozen";   // data-only, negative, timed, stacking
+    internal const string BreakTemplateKey = "AFFECTER_Frozen";
     internal const string BreakName = "Zoltraak Break";
     internal const int BreakMaxStack = 30;
     internal const float BreakDuration = 12f;
-    // Resistance points one break stack takes, physical and magic alike.
     internal const float BreakPerStack = 1f;
-    // The skill row's FloatValues, read by the tooltip only (ZoltraakTextRules.TooltipValues).
     internal static readonly float[] TooltipValues = ZoltraakTextRules.TooltipValues(DefaultHitPercent, Ticks, TickInterval, BreakPerStack, BreakDuration, BreakMaxStack);
     internal const string StunKey = "AFFECTER_Stun";
 
@@ -63,8 +54,6 @@ internal static partial class Zoltraak
     private static float? testHitPercent;
     private static string testHitPercentCampaign;
 
-    // Per caster for the running channel: the share per hit and whether this is a test
-    // campaign, decided once at its first tick.
     private sealed class ChannelState
     {
         internal float HitPercent;
@@ -94,7 +83,7 @@ internal static partial class Zoltraak
         });
     }
 
-    internal static void EnsureChannelRegistered() { }   // runs the static constructor
+    internal static void EnsureChannelRegistered() { }
 
     // Only a registered skill may be saved: a key the game cannot create would block saving.
     internal static bool Available
@@ -109,9 +98,6 @@ internal static partial class Zoltraak
     }
 
 
-    // Same gate as the game's own skill check ValidSelfCondition.CheckCondition: a dead, unconscious, stunned or
-    // silenced user cannot cast. Sleeping is added on
-    // top. Freezing ends the channel exactly when the game gives it one of these categories.
     private static readonly (AffecterCategory Category, string Reason)[] Interrupts =
     {
         (AffecterCategory.Unconscious, "unconscious"),
@@ -126,7 +112,7 @@ internal static partial class Zoltraak
         if (user.TryCast<UnitEntity>()?.IsDead == true) return "dead";
         var affecters = EntityComponent._instance?.GetComponentOf<AffecterComponent>(user);
         if (affecters == null) return null;
-        if (affecters.Has(StunKey)) return "stun";   // the key check the channel always had
+        if (affecters.Has(StunKey)) return "stun";
         foreach (var (category, reason) in Interrupts)
             if (affecters.HasCategory(category)) return reason;
         return null;
@@ -143,7 +129,6 @@ internal static partial class Zoltraak
         catch (Exception ex) { DelversHost.Warning("FRIEREN_ZOLTRAAK_SOUND_FAILED: " + ex.Message); }
     }
 
-    // The first tick is the shot: its sound, then the beam sound until the channel ends.
     private static void BeamStarted(ChannelTick tick)
     {
         var position = tick.InMapData.GetWorldPosition(tick.User.Guid);
@@ -158,7 +143,6 @@ internal static partial class Zoltraak
         var state = Channels[id];
         var stop = tick.Area?.StopReason ?? "range";
         if (state.Measuring) ZoltraakMeasurement.Tick(tick.User, tick.Index, stop, tick.Area?.Pass);
-        // Graphics and sound must never stop the damage.
         try { ZoltraakBeam.OnTick(tick, Ticks); }
         catch (Exception ex) { DelversHost.Warning("FRIEREN_ZOLTRAAK_BEAM_FAILED: " + ex.Message); }
         if (tick.Index == 0)
@@ -171,7 +155,6 @@ internal static partial class Zoltraak
         var ranged = new Il2CppSystem.Nullable<AttackType>(AttackType.Ranged);
         foreach (var target in tick.Targets)
         {
-            // A building takes the whole hit on its durability; head and break are for units.
             if (target.TryCast<BuildingEntity>() != null)
             {
                 var wall = Execution.Damage(target, DataValue.SelfCoef(share, StatType.MagicAttackPower),
@@ -180,10 +163,9 @@ internal static partial class Zoltraak
                 yield return wall;
                 continue;
             }
-            // DamageProperty is a flag set. The game has no "body only": a normal hit lands wholly on
-            // head or body, picked by weight (DamageSimulator.CalculateTargetStat; about 35 % went to
-            // the head in the standard measurement). The head share comes on top.
-            // AlwaysHit: a focused beam must not be dodged ("Miss" in the test video).
+            // DamageProperty is a flag set. The game has no "body only": a normal hit lands wholly on head or body, picked by
+            // weight (DamageSimulator.CalculateTargetStat). The head share comes on top. AlwaysHit: a focused beam must not be
+            // dodged.
             var body = Execution.Damage(target, DataValue.SelfCoef(share * BodyShare, StatType.MagicAttackPower),
                 magic, ranged, DamageProperty.AlwaysHit);
             var head = Execution.Damage(target, DataValue.SelfCoef(share * HeadShare, StatType.MagicAttackPower),
@@ -199,7 +181,6 @@ internal static partial class Zoltraak
         }
     }
 
-    // Decided once per channel: only a Core test campaign measures and may use another share.
     private static ChannelState StartChannel(IEntity user)
     {
         var campaign = CurrentCampaign();
@@ -221,8 +202,6 @@ internal static partial class Zoltraak
         return DefaultHitPercent;
     }
 
-    // Toolkit and self-test (FrierenRuntime.SetZoltraakHitPercentForTest): the share per hit for
-    // the running test campaign. Refused outside a Core test campaign; returns the active value.
     internal static float SetHitPercentForTest(float percent)
     {
         var campaign = CurrentCampaign();

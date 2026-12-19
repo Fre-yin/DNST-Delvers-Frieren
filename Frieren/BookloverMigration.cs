@@ -3,9 +3,6 @@ using CandidateTraits = Il2CppSystem.Collections.Generic.List<string>;
 
 namespace FrierenPortrait;
 
-// Development saves predate Booklover. Saved Frieren units regain it through
-// Core's fixed-trait restore (FrierenFixedTraitRules); saved recruit
-// candidates with Frieren's distinct profile ID are upgraded here.
 internal static class BookloverMigration
 {
     internal static int EnsureCandidates(Il2CppSystem.Collections.Generic.List<RecruitCandidateData> candidates)

@@ -1,8 +1,5 @@
 namespace FrierenPortrait;
 
-// LegacyFrierenConflict, the old DLL check: Frieren does not start next to the legacy
-// DungeonSettlersFrierenPortrait DLL, whether it is already loaded or still lies in a Mods or
-// BepInEx/plugins folder. FrierenRuntime.Initialize and FrierenBootstrap.Initialize call it.
 internal static class LegacyFrierenConflict
 {
     private const string LegacyAssemblyName = "DungeonSettlersFrierenPortrait";

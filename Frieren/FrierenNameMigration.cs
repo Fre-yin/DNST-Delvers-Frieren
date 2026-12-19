@@ -1,9 +1,8 @@
 
 namespace FrierenPortrait;
 
-// Candidate names may be either localization keys or literal player-facing text.
-// Frieren uses the native literal-name path. These narrow load hooks repair saves
-// created by development builds that persisted the old technical name key.
+// Candidate names may be either localization keys or literal player-facing text. Frieren uses the native literal-name path;
+// these load hooks repair saves that hold the technical name key.
 internal static class FrierenNameMigration
 {
     internal static bool Normalize(UnitProfileComponent profile)

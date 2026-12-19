@@ -54,7 +54,6 @@ internal static class FrierenSaveMigrations
         try
         {
             if (!FrierenNameMigration.Normalize(profile)) return;
-            // The old key is never logged: players share logs, and it carries a personal name.
             DelversHost.Info(
                 $"FRIEREN_NAME_MIGRATED profile={FrierenIds.ProfileKey} from=legacy-name-key to={FrierenGameplay.NameKey}");
         }
@@ -106,10 +105,6 @@ internal static class FrierenSaveMigrations
         }
     }
 
-    // Only the clan migrations rewrite saved data, so only their failure is
-    // reported to Core (which then blocks saving). Magic skills and campaign
-    // history are runtime fix-ups that retry or log on their own; each step
-    // runs even when an earlier one failed.
     internal static void AfterCampaignLoaded(CampaignDataContainer campaign)
     {
         if (campaign == null) throw new ArgumentNullException(nameof(campaign));
@@ -126,8 +121,6 @@ internal static class FrierenSaveMigrations
         try { FrierenCampaignHistory.ObservePlayerUnits(campaign); }
         catch (Exception ex) { DelversHost.Warning("FRIEREN_CAMPAIGN_HISTORY_FAILED: " + ex.Message); }
 
-        // Zoltraak's speed cache after every load, its own step (not behind the magic skills'
-        // early return). ZoltraakGameSpeedPatch.SyncAfterLoad.
         try { DelversHost.Info("FRIEREN_ZOLTRAAK_SPEED " + ZoltraakGameSpeedPatch.SyncAfterLoad()); }
         catch (Exception ex) { DelversHost.Warning("FRIEREN_ZOLTRAAK_SPEED_FAILED: " + ex.Message); }
 

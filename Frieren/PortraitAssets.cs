@@ -18,7 +18,6 @@ internal sealed class PortraitAssets : IDisposable
     internal static string LegacyAssetFolder => Path.Combine(
         Path.GetDirectoryName(Application.dataPath), "Mods", "FrierenPortraitAssets");
 
-    // The folder of Frieren's own DLL: in Amfi's mod loader Frieren is a mod of its own, next to Core's (FrierenAssetFolderRules).
     internal static string OwnPluginDirectory
     {
         get
@@ -113,9 +112,8 @@ internal sealed class PortraitAssets : IDisposable
         }
     }
 
-    // Copy the *actual loaded sprite* of Teemu's Frieren. This preserves the
-    // game's frame order, texture coordinates, silhouette, alpha, pivot and
-    // pixels; only the three opaque Elf09_Blue hair tones are changed.
+    // Copies the loaded sprite of the template profile. This preserves the game's frame order, texture coordinates, silhouette,
+    // alpha, pivot and pixels; only the three opaque hair tones are changed.
     private static Sprite CloneNativeHairWithColorSwap(Sprite source, string name)
     {
         var original = source.texture;
@@ -132,7 +130,7 @@ internal sealed class PortraitAssets : IDisposable
             else if (pixel.r == 0xA9 && pixel.g == 0xA0 && pixel.b == 0xAE)
                 { pixel.r = 0xE0; pixel.g = 0xDE; pixel.b = 0xEA; }
             else if (pixel.r == 0x22 && pixel.g == 0x20 && pixel.b == 0x25)
-                continue; // original contour
+                continue;
             else
                 throw new InvalidDataException($"Unerwartete Farbe im originalen Teemu-Haarbild {name}.");
             pixels[i] = pixel;

@@ -36,9 +36,6 @@ internal static class FrierenMagicSkills
         if (container != null) playerUnits = container;
     }
 
-    // A failed runtime reconcile leaves the saved extra-skill list unchanged,
-    // so it must not block saving: a unit that is not ready yet gets the
-    // bounded retry, and the next spawn/equipment/reset hook reconciles again.
     internal static void ReconcileLoadedCampaign(CampaignDataContainer campaign)
     {
         if (campaign == null) throw new ArgumentNullException(nameof(campaign));
@@ -71,7 +68,6 @@ internal static class FrierenMagicSkills
         if (reconciled > 0 || incomplete > 0)
             DelversHost.Info("FRIEREN_MAGIC_SKILLS_CAMPAIGN_RECONCILED count=" + reconciled
                 + " incomplete=" + incomplete);
-        // Every campaign load, also after a trip through the title: what Zoltraak's caches still hold (ZoltraakBeam.CheckAfterLoad).
         try { DelversHost.Info("FRIEREN_ZOLTRAAK_STATE " + ZoltraakBeam.CheckAfterLoad()); }
         catch (Exception ex) { DelversHost.Warning("FRIEREN_ZOLTRAAK_STATE_FAILED: " + ex.Message); }
     }
@@ -191,7 +187,7 @@ internal static class FrierenMagicSkills
             if (container != null) pending.Container = container;
             pending.TraitAlreadyScheduled |= traitAlreadyScheduled;
             // Real time on purpose: the retry waits across a scene or campaign change, when the game's tick stands still
-            // (the author's timers on game time, leave this technical wait out).
+            // (the timers on game time leave this technical wait out).
             pending.Deadline = Time.realtimeSinceStartup + 5f;
             return;
         }

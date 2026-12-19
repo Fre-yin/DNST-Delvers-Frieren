@@ -10,8 +10,8 @@ using VfxViewType = Il2CppRefactor.FX.VFXView;
 
 namespace FrierenPortrait;
 
-// Zoltraak beam (ZOLTRAAK-RECHERCHE.md, ZOLTRAAK-UMSETZUNG.md Abschnitte 11 und 14), drawn at the
-// game's scale of 16 pixels per tile. The author's magic circle stands in front of Frieren; its
+// Zoltraak beam, drawn at the
+// game's scale of 16 pixels per tile. The magic circle stands in front of Frieren; its
 // drawing turns while both rims stand still. When the beam fires, a light impulse runs out of the
 // circle, the beam leaves its centre pointed, tiled up to the first enemy or obstacle, fades
 // out over a few pixels into a light point at its tip, and rings fray the tip. Every target hit
@@ -22,43 +22,29 @@ namespace FrierenPortrait;
 internal static class ZoltraakBeam
 {
     private const float PixelsPerUnit = 16f;
-    private const string SortingLayer = "FX";        // layer of the damage numbers (VFX catalog)
-    private const float HeightOffset = 0.35f;         // from the unit's world position up to hand height
-    private const float CircleDistance = 1.1f;        // circle in front of Frieren, not on her (test)
-    // The segment's light wave moves 4 px per frame over 8 frames (once round
-    // without a jump), 100 px/s as before; the flicker keeps its own, slower step.
+    private const string SortingLayer = "FX";        // layer of the damage numbers (the game's effects)
+    private const float HeightOffset = 0.35f;
+    private const float CircleDistance = 1.1f;
     private const string SegmentFile = "Zoltraak_Strahlsegment_32x12_8Bilder.png";
     private const int SegmentFrames = 8;
     private const int SegmentWidth = 32, SegmentHeight = 12;
-    // The tip: a light point of four frames instead of the hard end cap, and before
-    // it the band fades out over FadePixels, cut from the segment where the tiled body stops, so
-    // the light wave runs on into the fade without a seam.
     private const string TipFile = "Zoltraak_Lichtpunkt_17x17_4Bilder.png";
     private const int TipSize = 17, TipFrameCount = 4;
     private const int FadePixels = 6;
     private const float TipFrame = 0.08f;
     private const float FadeLength = FadePixels / PixelsPerUnit;
     private const float CircleFrame = 0.12f, BodyFrame = 0.04f, FlickerFrame = 0.08f, ImpactFrame = 0.07f;
-    // Degrees per second of game time, clockwise. The drawing is four-fold symmetric, so any
-    // speed loops without a jump.
     private const float CircleSpin = 90f;
-    // Cast impulse (template): three frames of preparation, the shot from frame 4.
     private static readonly float[] ImpulseFrames = { 0.08f, 0.06f, 0.04f, 0.04f, 0.07f, 0.09f, 0.12f, 0.10f };
     private const int ImpulseShotFrame = 3;
-    // The pointed start, 16 px out of the circle centre. It is cut from the beam segment itself
-    // (TaperFrames), so colours and light wave run on into the band without a seam (no seam, and no extra sparks beside
-    // the start, the anime has none).
     private const float WedgeLength = 1f;
     private const int WedgePixels = 16;
     private const int RingCount = 5;
     private const float RingSpeed = 1.2f;             // passes per second from mid beam to the tip
-    // (sketch): where the beam strikes an enemy, parts of it splinter off in a
-    // few directions. Placeholder from the beam's own segment: short rays fanning forward, renewed
-    // with every tick, growing out and fading.
     private static readonly float[] SplinterAngles = { -55f, -22f, 22f, 55f };
     private const float SplinterLife = 0.2f, SplinterLength = 1.2f, SplinterWidth = 0.5f;
     private const float TickTimeout = 0.6f, StartTimeout = 1.5f, EndLinger = 0.25f;
-    // Motion in code, the pixels stay the beam shoots out, flickers and collapses.
+    // Motion in code, the pixels stay as drawn: the beam shoots out, flickers and collapses.
     private const float GrowTime = 0.15f, MinAlpha = 0.82f;
 
     private sealed class Beam
@@ -70,7 +56,7 @@ internal static class ZoltraakBeam
         internal readonly Dictionary<string, (SpriteRenderer Renderer, float Age)> Impacts = new(StringComparer.Ordinal);
         internal float Clock, ShotClock, SinceTick, EndTimer, FullLength, Spin, ImpulseAge, Angle;
         internal float SplinterAge = -1f, SplinterTurn;
-        internal int BodyFrame;                       // the fade follows the body's light wave
+        internal int BodyFrame;
         internal Vector2 Start, Direction, HitPoint;
         internal bool Firing, Ending;
     }
@@ -79,14 +65,12 @@ internal static class ZoltraakBeam
     private static Sprite[] circleRims, circleInners, impulseFrames, bodyFrames, wedgeFrames, ringFrames, impactFrames;
     private static Sprite[] tipFrames;
     private static Texture2D fadeTexture;
-    // One fade sprite per segment frame and column, made when first needed.
     private static readonly Sprite[] FadeSprites = new Sprite[SegmentFrames * SegmentWidth];
     private static Material material;
     private static bool loadTried, loaded;
     private static object animator;
     private static float animatorBeat;
 
-    // The cast begins: the circle forms and the impulse gathers before the first tick.
     internal static void OnStart(ChannelTick tick)
     {
         if (!Load() || tick?.User == null || tick.InMapData == null) return;
@@ -116,7 +100,6 @@ internal static class ZoltraakBeam
         }
         if (!beam.Firing)
         {
-            // The shot: the beam grows out and the impulse jumps to its flash.
             beam.Firing = true;
             beam.ShotClock = 0f;
             beam.ImpulseAge = Math.Max(beam.ImpulseAge, ImpulseStart(ImpulseShotFrame));
@@ -124,7 +107,6 @@ internal static class ZoltraakBeam
         Place(beam, start, end, direction);
         foreach (var target in tick.Targets)
             Impact(beam, target.Guid.ToString(), inMap.GetWorldPosition(target.Guid) + Vector2.up * HeightOffset);
-        // Rock or an indestructible wall takes no hit, but the beam still bursts against it.
         var stop = tick.Area?.StopReason;
         if (stop != null && stop != "range" && stop != ZoltraakLineRules.TargetStop && tick.Area.StopTarget == null)
             Impact(beam, "stop", end);
@@ -132,7 +114,7 @@ internal static class ZoltraakBeam
         {
             beam.HitPoint = end;
             beam.SplinterAge = 0f;
-            beam.SplinterTurn = (tick.Index % 3 - 1) * 8f;   // a little different every tick
+            beam.SplinterTurn = (tick.Index % 3 - 1) * 8f;
         }
         beam.SinceTick = 0f;
         if (tick.Index + 1 >= ticks)
@@ -143,7 +125,6 @@ internal static class ZoltraakBeam
         EnsureAnimator();
     }
 
-    // The one animation loop (ZoltraakLoopRules): a known loop without a heartbeat is gone and a new one starts, logged.
     private static void EnsureAnimator()
     {
         if (ZoltraakLoopRules.Stale(animator != null, Time.unscaledTime, animatorBeat))
@@ -156,8 +137,6 @@ internal static class ZoltraakBeam
         animator = DelversHost.StartCoroutine(Animate());
     }
 
-    // After a campaign load (FrierenMagicSkills): whether the loaded pictures and the material still exist; anything destroyed
-    // makes Load run again at the next cast. The state line shows what a menu round trip left.
     internal static string CheckAfterLoad()
     {
         var alive = material && circleRims != null && circleRims.Length > 0 && circleRims[0] && bodyFrames != null && bodyFrames.Length > 0 && bodyFrames[0]
@@ -172,8 +151,6 @@ internal static class ZoltraakBeam
         return state;
     }
 
-    // The beam ends where the hits end: the far edge of the last open tile, which is the near
-    // edge of a wall that stopped the line. It points at the aimed tile.
     private static void Aim(ChannelTick tick, out Vector2 start, out Vector2 direction, out Vector2 end, out Vector2Int endTile)
     {
         var inMap = tick.InMapData;
@@ -187,7 +164,6 @@ internal static class ZoltraakBeam
         var aim = new Vector2(tick.TargetPosition.x - userTile.x, tick.TargetPosition.y - userTile.y);
         direction = aim.sqrMagnitude < 0.01f ? Vector2.right : aim.normalized;
         end = new Vector2(endTile.x, endTile.y) + offset + Vector2.up * HeightOffset + direction * 0.5f;
-        // At an enemy the beam ends on the enemy itself, not behind it.
         if (tick.Area?.StopReason == ZoltraakLineRules.TargetStop && tick.Targets != null && tick.Targets.Count > 0)
             end = inMap.GetWorldPosition(tick.Targets[0].Guid) + Vector2.up * HeightOffset;
     }
@@ -240,8 +216,6 @@ internal static class ZoltraakBeam
         return beam;
     }
 
-    // Pivots come with the sprites (see Load): body, wedge and fade start at their left edge, the
-    // light point sits on its centre.
     private static SpriteRenderer Renderer(GameObject root, string name, Sprite sprite, int order)
     {
         var child = new GameObject(name);
@@ -271,8 +245,6 @@ internal static class ZoltraakBeam
         Shape(beam);
     }
 
-    // The circle forms first; after the shot the length grows in over GrowTime. Width and circle
-    // collapse while the beam ends.
     private static void Shape(Beam beam)
     {
         var collapse = beam.Ending ? Mathf.Clamp01(beam.EndTimer / EndLinger) : 1f;
@@ -284,7 +256,6 @@ internal static class ZoltraakBeam
 
         var length = beam.Firing ? Mathf.Max(0.05f, beam.FullLength * Mathf.Clamp01(beam.ShotClock / GrowTime)) : 0f;
         var width = new Vector3(1f, collapse, 1f);
-        // Wedge, body, fade, light point; a beam too short for the fade ends in the body.
         var fade = beam.Firing && length > WedgeLength + FadeLength;
         var bodyLength = length - WedgeLength - (fade ? FadeLength : 0f);
         beam.Wedge.enabled = beam.Firing;
@@ -296,7 +267,6 @@ internal static class ZoltraakBeam
         beam.Body.transform.localScale = width;
         if (fade)
         {
-            // The fade starts at the segment column where the tiled body stops.
             var column = (int)(bodyLength * PixelsPerUnit) % SegmentWidth;
             beam.Fade.sprite = FadeSprite(beam.BodyFrame % SegmentFrames, column);
             beam.Fade.transform.position = beam.Start + beam.Direction * (WedgeLength + bodyLength);
@@ -305,7 +275,6 @@ internal static class ZoltraakBeam
         beam.Tip.transform.position = beam.Start + beam.Direction * length;
         beam.Tip.transform.localScale = new Vector3(collapse, collapse, 1f);
 
-        // The rings run from the middle of the beam to its tip and grow, then fade there.
         var ringStart = WedgeLength + (length - WedgeLength) * 0.5f;
         var showRings = beam.Firing && length > WedgeLength + 0.5f;
         for (var i = 0; i < RingCount; i++)
@@ -320,7 +289,6 @@ internal static class ZoltraakBeam
         }
     }
 
-    // The rays at the hit point grow out to SplinterLength and fade within SplinterLife.
     private static void Splinter(Beam beam, float step, int bodyFrame)
     {
         if (beam.SplinterAge < 0f) return;
@@ -369,8 +337,6 @@ internal static class ZoltraakBeam
                     if (beam.Ending) beam.EndTimer -= step;
                     if ((beam.Ending && beam.EndTimer <= 0f) || beam.SinceTick > (beam.Firing ? TickTimeout : StartTimeout))
                     {
-                        // A channel that ended without its finish (broken off, a failed tick) never stopped the beam's sound: no tick
-                        // for TickTimeout ends it here with the beam. After a finish it has stopped already.
                         if (!beam.Ending) ZoltraakSound.StopLoop(key);
                         UnityEngine.Object.Destroy(beam.Root);
                         Active.Remove(key);
@@ -379,7 +345,6 @@ internal static class ZoltraakBeam
                     var circleFrame = (int)(beam.Clock / CircleFrame) % circleInners.Length;
                     beam.CircleRim.sprite = circleRims[circleFrame];
                     beam.CircleInner.sprite = circleInners[circleFrame];
-                    // Without a shot the impulse holds its last preparation frame.
                     beam.ImpulseAge += step;
                     if (!beam.Firing) beam.ImpulseAge = Math.Min(beam.ImpulseAge, ImpulseStart(ImpulseShotFrame) - 0.001f);
                     var impulseFrame = 0;
@@ -392,7 +357,6 @@ internal static class ZoltraakBeam
                     beam.Wedge.sprite = wedgeFrames[bodyFrame % wedgeFrames.Length];
                     beam.Tip.sprite = tipFrames[(int)(beam.Clock / TipFrame) % tipFrames.Length];
                     Shape(beam);
-                    // Flicker in whole frames, so the pixels stay crisp.
                     var flicker = (int)(beam.Clock / FlickerFrame);
                     var tint = new Color(1f, 1f, 1f, Mathf.Lerp(MinAlpha, 1f, Mathf.Abs(Mathf.Sin(flicker * 2.399f))));
                     beam.Body.color = tint;
@@ -479,8 +443,6 @@ internal static class ZoltraakBeam
         return frames;
     }
 
-    // The pointed start, per frame the last WedgePixels columns of the segment (the band runs on
-    // from there into the tiled body, which starts at column 0) cut to a point at the circle centre.
     private static Sprite[] TaperFrames(Texture2D segment, int width, int height, int count)
     {
         var pixels = segment.GetPixels32();
@@ -498,8 +460,6 @@ internal static class ZoltraakBeam
         return Frames(texture, WedgePixels, height, count, new Vector2(0f, .5f));
     }
 
-    // The fading end: for every segment frame and every column the body can stop at, the next
-    // FadePixels columns of the segment (wrapping round), each a step more transparent.
     private static Texture2D FadeTexture(Texture2D segment)
     {
         var pixels = segment.GetPixels32();
@@ -562,12 +522,9 @@ internal static class ZoltraakBeam
     }
 }
 
-// Game speed for the beam and the sounds: 0 while paused, 1 at normal speed. The VFX view hears
-// every speed change of the campaign (VFXView.ChangeGameSpeed), so the beam
-// needs no per-frame hook. A load sends a change when the effective speed changes, and always with the consecration notice
-// (same line; whether other pause reasons apply while loading is open there), so every load sets it anew (SyncAfterLoad).
-// Both read the campaign's speed, so they should agree whichever comes last (own estimate). Before the first change or load
-// it runs at 1.
+// Game speed for the beam and the sounds: 0 while paused, 1 at normal speed. The VFX view hears every speed change of the
+// campaign (VFXView.ChangeGameSpeed), so the beam needs no per-frame hook. A load sets it anew (SyncAfterLoad). Before the first
+// change or load it runs at 1.
 [HarmonyPatch(typeof(VfxViewType), nameof(VfxViewType.ChangeGameSpeed))]
 internal static class ZoltraakGameSpeedPatch
 {
@@ -575,9 +532,6 @@ internal static class ZoltraakGameSpeedPatch
 
     private static void Postfix(float mult) => Multiplier = Math.Max(0f, mult);
 
-    // After every campaign load (FrierenSaveMigrations.AfterCampaignLoaded, its own step): the campaign's multiplier of its
-    // current speed (ZoltraakLoopRules.AfterLoad). A load whose speed stays sends no ChangeGameSpeed,
-    // so the pause's 0 from before a trip through the title would stay. Returns the values for FRIEREN_ZOLTRAAK_SPEED.
     internal static string SyncAfterLoad()
     {
         float? campaign = null;

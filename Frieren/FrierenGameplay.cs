@@ -177,17 +177,17 @@ internal static class FrierenGameplay
         // and generating her does not alter the campaign's random state.
         if (level > 1)
         {
-            var previousRandom = UnityEngine.Random.state; // trap-ok: Falle 12: the game's own level growth draws, seeded per level and put back
+            var previousRandom = UnityEngine.Random.state; // trap-ok: the game's own level growth draws, seeded per level and put back
             try
             {
                 if (helper._levelUpHelper == null) helper._levelUpHelper = new LevelUpHelper();
                 for (var nextLevel = 2; nextLevel <= level; nextLevel++)
                 {
-                    UnityEngine.Random.InitState(20260924 + nextLevel); // trap-ok: Falle 12: fixed seed per level, the same stats on every player
+                    UnityEngine.Random.InitState(20260924 + nextLevel); // trap-ok: fixed seed per level, the same stats on every player
                     helper.ApplyLevelUpMajorStatGrowth(stats, talents);
                 }
             }
-            finally { UnityEngine.Random.state = previousRandom; } // trap-ok: Falle 12: the game's random state goes back as it was
+            finally { UnityEngine.Random.state = previousRandom; } // trap-ok: the game's random state goes back as it was
         }
     }
 
@@ -240,7 +240,6 @@ internal static class FrierenGameplay
         }
         else if (DelversCoreRuntime.LoaderProfile == "Melon")
         {
-            // Proven under MelonLoader; kept only as its fallback.
             candidate.InitialEquipments ??= new ItemList();
             candidate.InitialEquipments.Clear();
             foreach (var key in keys)

@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 using FrierenPortrait;
 using DungeonSettlersDelvers.Core;
 
-// Frieren pack rules. The Core checks live in Tests/Core and ship with the Core repository.
 var checks = 0;
 void Check(bool condition, string name)
 {
@@ -12,8 +11,6 @@ void Check(bool condition, string name)
     Console.WriteLine("PASS: " + name);
 }
 
-// Amfi's mod loader puts Core and Frieren into folders of their own: Frieren finds its files next to its own DLL first, then
-// next to Core's, then in the old Mods folder (FrierenAssetFolderRules).
 {
     var root = Path.Combine(Path.GetTempPath(), "frieren-asset-folders-" + Guid.NewGuid().ToString("N").Substring(0, 8));
     var coreDir = Path.Combine(root, "BepInEx", "plugins", "delvers-core");
@@ -98,7 +95,6 @@ Check(FrierenFixedTraitRules.OrderedFixedTraits.SequenceEqual(new[] { "AFFECTER_
 Check(FrierenFixedTraitRules.OrderedFixedTraits.Distinct().Count() == FrierenFixedTraitRules.OrderedFixedTraits.Count,
     "Frieren's fixed traits are distinct, as Core registration requires");
 
-// The legacy prefix is compared, never written out: it must not appear in this source either.
 var saveIds = FrierenSaveIds.All;
 Check(saveIds.Count == 6 && saveIds.Distinct().Count() == 6
         && saveIds.All(id => id.Split(FrierenLegacyIds.CurrentPrefix).Length == 2),
@@ -184,12 +180,6 @@ Check(FrierenEstablishRules.ExcludeFrieren(true, false, false, true, "UNITVISUAL
 Check(FrierenEstablishRules.ExcludeFrieren(true, false, false, false, frierenProfile),
     "Frieren's key without an active profile restriction does not keep her");
 
-// Harmony patches bind game arguments by name, never by position (__0, __1...): DS_B.0.4.29
-// inserted a parameter into a game method and an index binding in Core then broke under Melon
-// with an IL compile error. Frieren also binds probes by hand (AccessTools), so the
-// rule covers every identifier __<n> in the sources, not only methods named Prefix or Postfix.
-// The rule table of Tests/Shared/SourceRules.cs, the same as in Core's tests, runs over every source folder of this project: the argument
-// rule here under its Frieren name, the known traps, the native lists, the trap-ok markers and the folders found.
 Check(SourceRuleReader.IndexBoundArguments("private static void AfterAddAffecter(AffecterComponent __instance, string __0, int __1)").Count == 2
         && SourceRuleReader.IndexBoundArguments("private static bool Prefix(string key, ref Sprite __result)\n"
             + "BookloverItemUse.MarkReadApply(__instance.__2__current, __state);").Count == 0,
@@ -203,11 +193,9 @@ SourceRuleChecks.Run(Check, names: new Dictionary<string, string>
 Check(!ZoltraakLoopRules.Stale(false, 10f, 0f) && !ZoltraakLoopRules.Stale(true, 10f, 9f) && ZoltraakLoopRules.Stale(true, 10f, 7.9f)
         && ZoltraakLoopRules.StaleSeconds == 2f,
     "zoltraak loops: a known loop without a heartbeat for 2 s counts as gone, so a new one starts");
-// (menue-pause): after a load the speed cache takes the campaign's multiplier, not the pause's 0 from before.
 Check(ZoltraakLoopRules.AfterLoad(1f) == 1f && ZoltraakLoopRules.AfterLoad(0f) == 0f && ZoltraakLoopRules.AfterLoad(2f) == 2f
         && ZoltraakLoopRules.AfterLoad(null) == 1f && ZoltraakLoopRules.AfterLoad(float.NaN) == 1f && ZoltraakLoopRules.AfterLoad(-1f) == 0f,
     "zoltraak speed: after a load the campaign's multiplier of its current speed, 1 when none is known");
-// The load path calls the speed sync as its own step with its own try, not behind another step's return.
 {
     var migrations = frierenSourceDirectory == null ? null : Path.Combine(frierenSourceDirectory, "FrierenSaveMigrations.cs");
     var text = migrations != null && File.Exists(migrations) ? File.ReadAllText(migrations) : "";
@@ -216,7 +204,6 @@ Check(ZoltraakLoopRules.AfterLoad(1f) == 1f && ZoltraakLoopRules.AfterLoad(0f) =
             && !File.ReadAllText(Path.Combine(frierenSourceDirectory, "FrierenMagicSkills.cs")).Contains("SyncAfterLoad", StringComparison.Ordinal),
         "zoltraak speed: AfterCampaignLoaded calls SyncAfterLoad in a try of its own");
 }
-// Zoltraak hits along the real angle; the game's own line snaps to 8 directions.
 Check(ZoltraakLineRules.Tiles(0, 0, 1, 0, 3) is { } straight
         && straight.SequenceEqual(new[] { (1, 0), (2, 0), (3, 0) }),
     "Zoltraak's line runs its full range towards the target without the caster's tile");
@@ -231,7 +218,6 @@ Check(ZoltraakLineRules.Tiles(10, -4, 12, -4, 2) is { } shifted && shifted.Seque
 Check(ZoltraakLineRules.Tiles(5, 5, 5, 5, 3) == null && ZoltraakLineRules.Tiles(0, 0, 1, 0, 0) == null,
     "without a direction or range Zoltraak keeps the game's own line");
 
-// The beam stops at the first blocked tile.
 Check(ZoltraakLineRules.Trace(0, 0, 1, 0, 5, (x, y) => x == 3) is { } walled
         && walled.Open.SequenceEqual(new[] { (1, 0), (2, 0) }) && walled.Blocked == (3, 0),
     "Zoltraak's line hits the tiles before the first blocked tile and names that tile");
@@ -250,7 +236,6 @@ Check(ZoltraakLineRules.StopReason(false, false, false) == "range"
         && ZoltraakLineRules.StopReason(true, true, true) == "wall"
         && ZoltraakLineRules.StopReason(true, true, false) == "building",
     "Zoltraak names why its line ends: range, rock, wall or a destructible building");
-// The beam ends at the first enemy instead of passing through.
 Check(ZoltraakLineRules.Trace(0, 0, 1, 0, 6, (x, y) => false, (x, y) => x == 3 || x == 5) is { } atEnemy
         && atEnemy.Open.SequenceEqual(new[] { (1, 0), (2, 0), (3, 0) }) && atEnemy.Target == (3, 0) && atEnemy.Blocked == null,
     "Zoltraak's beam ends on the first enemy's tile and reaches no one behind it");
@@ -259,8 +244,6 @@ Check(ZoltraakLineRules.Trace(0, 0, 1, 0, 6, (x, y) => x == 2, (x, y) => x == 4)
         && ZoltraakLineRules.Trace(0, 0, 1, 0, 3, (x, y) => false, (x, y) => x == 5) is { } far
         && far.Target == null && far.Open.Count == 3,
     "a wall before the enemy stops the beam first, and an enemy beyond the range does not count");
-// Her own and allied summons (seed, blooms) let the beam through unharmed;
-// built buildings and enemy summons still stop it.
 Check(ZoltraakLineRules.Trace(0, 0, 1, 0, 6, (x, y) => x == 2, (x, y) => x == 4, (x, y) => x == 2) is { } throughSeed
         && throughSeed.Open.SequenceEqual(new[] { (1, 0), (2, 0), (3, 0), (4, 0) }) && throughSeed.Target == (4, 0)
         && throughSeed.Blocked == null && throughSeed.Passed.SequenceEqual(new[] { (2, 0) }),
@@ -275,24 +258,18 @@ Check(ZoltraakLineRules.Trace(0, 0, 1, 0, 6, (x, y) => x == 2, (x, y) => x == 4,
         && ZoltraakLineRules.Trace(0, 0, 1, 0, 6, (x, y) => x == 2) is { } noRule && noRule.Blocked == (2, 0) && noRule.Passed.Count == 0,
     "an enemy summon or a built building still stops the beam, and without the rule nothing passes");
 
-// The circle's rims stand, only the drawing inside turns.
 Check(ZoltraakCircleRules.IsRim(0, 0, 32) && ZoltraakCircleRules.IsRim(31, 16, 32) && ZoltraakCircleRules.IsRim(16, 26, 32)
         && !ZoltraakCircleRules.IsRim(15, 15, 32) && !ZoltraakCircleRules.IsRim(16, 25, 32) && !ZoltraakCircleRules.IsRim(6, 16, 32),
     "the circle splits at radius 10.5 into standing rims and a turning drawing");
 Check(Enumerable.Range(0, 32 * 32).All(i => ZoltraakCircleRules.IsRim(i % 32, i / 32, 32)
         == ZoltraakCircleRules.IsRim(31 - i / 32, i % 32, 32)),
     "the split of the circle is the same after a quarter turn");
-// The pointed start runs on into the band without a seam: its last column is
-// the full beam, its first a two-pixel tip in the middle.
 Check(Enumerable.Range(0, 12).All(y => ZoltraakTaperRules.Inside(15, y, 16, 12))
         && Enumerable.Range(0, 12).Count(y => ZoltraakTaperRules.Inside(0, y, 16, 12)) == 2
         && ZoltraakTaperRules.Inside(0, 5, 16, 12) && ZoltraakTaperRules.Inside(0, 6, 16, 12)
         && Enumerable.Range(0, 15).All(x => Enumerable.Range(0, 12).Count(y => ZoltraakTaperRules.Inside(x, y, 16, 12))
             <= Enumerable.Range(0, 12).Count(y => ZoltraakTaperRules.Inside(x + 1, y, 16, 12))),
     "Zoltraak's pointed start grows from a two-pixel tip to the full beam without a step at the band");
-// The segment's light wave runs once round without a jump and the tiles join
-// without a seam. Read from the shipped PNG: frame k is frame 0 shifted by k * 32 / N (cyclic), and
-// in every frame the crest is one run of 12 columns, also where column 31 meets column 0.
 var segmentFile = frierenSourceDirectory == null ? null
     : Path.Combine(frierenSourceDirectory, "Assets", "Zoltraak_Strahlsegment_32x12_8Bilder.png");
 var segmentImage = segmentFile != null && File.Exists(segmentFile) ? ReadPng(segmentFile) : default;
@@ -310,7 +287,6 @@ Check(segmentImage.Rgba != null && segmentImage.Height == 12 && segmentFrameCoun
 Check(ZoltraakTextRules.Percent(40f, true) == "40\u00A0%" && ZoltraakTextRules.Percent(40f, false) == "40%"
         && ZoltraakTextRules.Percent(12.5f, false) == "12.5%",
     "Zoltraak's hit share reads 40 % with a fixed space or 40% by language, never with a line break");
-// Tooltip step 1: Zoltraak names its numbers as {n} from the skill row and the stat as the game's tag.
 {
     var values = ZoltraakTextRules.TooltipValues(40f, 15, 0.2f, 1f, 12f, 30);
     var texts = ZoltraakTextRules.Descriptions;
@@ -324,7 +300,6 @@ Check(ZoltraakTextRules.Percent(40f, true) == "40\u00A0%" && ZoltraakTextRules.P
         "Zoltraak tooltip: 40 % per hit, 15 hits, 3 s, break 1 point, 12 s, 30 stacks as {0} to {5}, the break with its tags; every {n} has a value, no hyphens, in all ten languages");
 }
 
-// Zoltraak's sounds: 16 and 24 bit PCM, anything else is refused instead of played as noise.
 static byte[] Wav(short format, short channels, int rate, short bits, byte[] data)
 {
     var stream = new MemoryStream();
@@ -348,10 +323,6 @@ Check(Refused(() => ZoltraakWavRules.Read(Wav(3, 1, 48000, 32, new byte[8])))
         && Refused(() => ZoltraakWavRules.Read(Wav(1, 1, 48000, 16, Array.Empty<byte>())))
         && Refused(() => ZoltraakWavRules.Read(System.Text.Encoding.ASCII.GetBytes("ID3 not a wave file"))),
     "float, empty and non WAV files are refused, so Zoltraak stays silent instead of hissing");
-// Lauf 13 and 14, AudioClip.Create (its CreateUserSound turns the name into a span) and
-// AudioClip.SetData(float[]) run Unity's managed bodies over ReadOnlySpan.GetPinnableReference, which
-// the game stripped ("Method not found"). Zoltraak's sounds build their clips through the native
-// CreateUserSound_Injected and SetData_Injected; no Frieren source may call the managed ones.
 var managedAudio = new List<string>();
 var soundSource = frierenSourceDirectory == null ? null : Path.Combine(frierenSourceDirectory, "Zoltraak", "ZoltraakSound.cs");
 if (frierenSourceDirectory != null)
@@ -363,8 +334,6 @@ Check(soundSource != null && File.Exists(soundSource) && File.ReadAllText(soundS
         && managedAudio.Count == 0,
     "Zoltraak's sounds build their clips through the native CreateUserSound_Injected and SetData_Injected, never the managed Create or SetData ("
         + string.Join(", ", managedAudio) + ")");
-// A release plays the candidates W1, A1 and D1 under their release names. The files
-// named in ZoltraakSound lie in Assets\Sounds, nothing else does, and each has its licence line.
 var releaseSounds = new List<string>();
 if (soundSource != null && File.Exists(soundSource))
     foreach (System.Text.RegularExpressions.Match match in System.Text.RegularExpressions.Regex.Matches(
@@ -379,8 +348,6 @@ Check(releaseSounds.Count == 3 && soundFolder != null && Directory.Exists(soundF
         && releaseSounds.All(name => ZoltraakWavRules.Read(File.ReadAllBytes(Path.Combine(soundFolder, name))).Frames > 0)
         && releaseSounds.All(name => licences.Contains("`" + name + "`")),
     "a release ships exactly the three Zoltraak sounds named in ZoltraakSound, readable and listed in LIZENZEN.md");
-// Every Zoltraak image the code loads is in Assets and no other one is (the light
-// point replaced the end cap image, which would otherwise ship unused).
 var namedImages = new SortedSet<string>(StringComparer.Ordinal);
 if (frierenSourceDirectory != null)
     foreach (var file in Directory.GetFiles(Path.Combine(frierenSourceDirectory, "Zoltraak"), "*.cs"))
@@ -392,8 +359,6 @@ var shippedImages = frierenSourceDirectory == null ? new SortedSet<string>(Strin
         .Select(file => Path.GetFileName(file)), StringComparer.Ordinal);
 Check(namedImages.Count == 8 && namedImages.SetEquals(shippedImages),
     "the eight Zoltraak images in the code and in Assets are the same (" + string.Join(", ", shippedImages.Except(namedImages)) + ")");
-// The light point at the beam's tip sits on its sprite centre; mirrored in both axes it lies on the
-// beam's end at any angle.
 var tipFile = frierenSourceDirectory == null ? null
     : Path.Combine(frierenSourceDirectory, "Assets", "Zoltraak_Lichtpunkt_17x17_4Bilder.png");
 var tipImage = tipFile != null && File.Exists(tipFile) ? ReadPng(tipFile) : default;
@@ -403,8 +368,6 @@ Check(tipImage.Rgba != null && tipImage.Width == 4 * 17 && tipImage.Height == 17
             && Enumerable.Range(0, 17).All(y => Enumerable.Range(0, 17).All(x =>
                 TipPixel(k, x, y) == TipPixel(k, 16 - x, y) && TipPixel(k, x, y) == TipPixel(k, x, 16 - y)))),
     "Zoltraak's light point has four frames of 17 px, each lit and mirrored around its middle pixel");
-// Zoltraak Break's symbol comes through FrierenIconRegistry like Frieren's other
-// affecter icons; no second patch on the game's affecter icons may answer for it.
 var affecterIconPatches = new List<string>();
 if (frierenSourceDirectory != null)
     foreach (var file in Directory.GetFiles(frierenSourceDirectory, "*.cs", SearchOption.AllDirectories))
@@ -415,15 +378,12 @@ Check(affecterIconPatches.SequenceEqual(new[] { "FrierenIconRegistry.cs" })
         && File.ReadAllText(iconRegistry).Contains("Zoltraak.BreakKey"),
     "Zoltraak Break's symbol goes through FrierenIconRegistry only (" + string.Join(", ", affecterIconPatches) + ")");
 
-// The recruitment's patch audit names every Harmony owner that is not a Delvers pack, each once and sorted.
 Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.delvers.core", "other.mod", "fre-yin.dungeonsettlers.delvers.frieren",
             "another.mod", "other.mod", "fre-yin.dungeonsettlers.delvers.core.probes.X" }).SequenceEqual(new[] { "another.mod", "other.mod" })
         && FrierenRecruitPatchAuditRules.Line("RecruitHelper.RefreshExist", true, new string[0]) == "FRIEREN_RECRUIT_PATCH_AUDIT target=RecruitHelper.RefreshExist found=1 foreign=-"
         && FrierenRecruitPatchAuditRules.Line("X", false, new[] { "a", "b" }) == "FRIEREN_RECRUIT_PATCH_AUDIT target=X found=0 foreign=a,b",
     "recruit patch audit: other mods on the recruitment's methods are named, the Delvers packs are not");
 
-// The numbers that texts, log lines and developer comments repeat equal the constants they describe. The
-// values are read from the sources, so a changed constant whose text was left behind turns this red.
 {
     string Source(string relative) => frierenSourceDirectory == null ? "" : ReadSource(Path.Combine(frierenSourceDirectory, relative));
     var zoltraakSource = Source("Zoltraak/Zoltraak.cs");
@@ -454,7 +414,6 @@ Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.del
     var moodMinutes = moodSeconds / 60;
     if (mood != moodData) problems.Add($"Mood is {mood} in the stat dictionary but {moodData} in the stat list");
 
-    // Zoltraak: developer comments, the break row's comment and log, the cooldown reasoning.
     AddDifference(problems, "the comment on the channel in Zoltraak.cs",
         TextNumbers(CommentBlock(zoltraakSource, "hits over")), new[] { ticks, ticks * tickInterval, perStack, breakSeconds, breakStacks, breakStacks / ticks });
     AddDifference(problems, "the comment on the head share in Zoltraak.cs",
@@ -474,7 +433,6 @@ Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.del
     if (ZoltraakTextRules.HighestPlaceholder(floatValuesComment) != tooltipValues.Length - 1)
         problems.Add($"the skill row's comment names {{0}} to {{{ZoltraakTextRules.HighestPlaceholder(floatValuesComment)}}} but the row holds {tooltipValues.Length} values");
 
-    // The registration logs of the traits and the Booklover.
     AddLogDifferences(problems, "FRIEREN_TRAIT_REGISTERED", Statement(runtimeSource, "FRIEREN_TRAIT_REGISTERED"),
         ("physicalDamage", physicalDamage), ("maxEnergy", maxEnergy), ("cooldownReduction", cooldownReduction));
     AddLogDifferences(problems, "BOOKLOVER_REGISTERED", Statement(runtimeSource, "BOOKLOVER_REGISTERED"),
@@ -488,7 +446,6 @@ Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.del
     if (!Regex.IsMatch(readLog ?? "", @"\bbook=" + FrierenBookloverRules.BookKey + @"\b"))
         problems.Add("BOOKLOVER_READ_SUCCESS does not name " + FrierenBookloverRules.BookKey);
 
-    // The Booklover's developer comments: the trait row twice, the mood row once.
     var bookloverComments = Regex.Matches(bookloverSource, @"DevComment2 = ""([^""]*)""").Select(match => match.Groups[1].Value).ToList();
     if (bookloverComments.Count != 3) problems.Add($"Booklover.cs holds {bookloverComments.Count} DevComment2 lines, not the three the check knows");
     else
@@ -498,7 +455,6 @@ Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.del
         AddDifference(problems, "the mood row's comment", TextNumbers(bookloverComments[2]), new[] { mood, moodMinutes });
     }
 
-    // The same texts in all ten languages (FrierenLocalization): the break, the Booklover and its joy.
     AddLocalizedDifferences(problems, "the break's description", RowTexts(localizationSource, "Zoltraak.BreakDescriptionTextKey"),
         new[] { perStack, breakStacks }, false);
     AddLocalizedDifferences(problems, "the Booklover's description", RowTexts(localizationSource, "BookloverDescKey"),
@@ -506,7 +462,6 @@ Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.del
     AddLocalizedDifferences(problems, "the reading joy's description", RowTexts(localizationSource, "BookloverMoodDescKey"),
         new[] { moodMinutes }, false);
 
-    // The book is named by one key: every spelling of it in the pack is the key of FrierenBookloverRules.
     var allSources = frierenSourceDirectory == null ? ""
         : string.Join("\n", Directory.GetFiles(frierenSourceDirectory, "*.cs", SearchOption.AllDirectories).Select(file => File.ReadAllText(file)));
     var bookSpellings = Regex.Matches(allSources, @"ITEM_TechBook", RegexOptions.IgnoreCase).Select(match => match.Value).Distinct().ToList();
@@ -518,8 +473,6 @@ Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.del
     Check(frierenSourceDirectory != null && problems.Count == 0,
         "numbers in Frieren's texts, log lines and developer comments equal their constants (" + string.Join("; ", problems) + ")");
 
-    // Game texts carry no hyphen or dash (the rule for new texts): every row of FrierenLocalization in all ten languages; the rows
-    // of the test mode exist only in test builds and are left out.
     var releaseRows = Regex.Replace(localizationSource, @"#if [A-Z]+_QA\b.*?#endif", "", RegexOptions.Singleline);
     var rowKeys = Regex.Matches(releaseRows, @"\bRow\(([\w.]+),").Select(match => match.Groups[1].Value).Distinct().ToList();
     var hyphened = rowKeys.SelectMany(key => RowTexts(releaseRows, key).Where(text => text.IndexOfAny(new[] { '-', '\u2013', '\u2014' }) >= 0)
@@ -528,9 +481,6 @@ Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.del
         "Frieren's game texts carry no hyphen or dash in any language (" + string.Join("; ", hyphened) + ")");
 }
 
-// The channel's fallback: when the lazy routine cannot be created (its registration or creation failed), the ticks are
-// built at cast time instead of the cast failing. The decision is two statements in ChannelSkills.TryBuildRoutine, not a
-// rule of its own, so the source is what can be pinned offline; the run in the game is the self-test's.
 {
     var channelSource = frierenSourceDirectory == null ? "" : ReadSource(Path.Combine(frierenSourceDirectory, "Zoltraak", "ChannelSkills.cs"));
     Check(Regex.IsMatch(channelSource, @"if \(DelversChannelRoutine\.TryCreate\(Sequence\(definition, skill, inMapData, context, ""lazy""\), out var lazy\)\)\s*"
@@ -542,7 +492,6 @@ Check(FrierenRecruitPatchAuditRules.Foreign(new[] { "fre-yin.dungeonsettlers.del
 
 Console.WriteLine($"PASS: {checks} deterministic Frieren checks");
 
-// A plain PNG reader for the offline checks: 8-bit RGBA, not interlaced, filters 0 to 4.
 static (int Width, int Height, byte[] Rgba) ReadPng(string path)
 {
     var data = File.ReadAllBytes(path);
@@ -611,7 +560,6 @@ static bool Refused(Action action)
 
 static string ReadSource(string path) => File.Exists(path) ? File.ReadAllText(path) : "";
 
-// The value of `const <type> Name = 15;`, `= 0.2f;` or `= 20 * 60;`; NaN and a problem when it is not there.
 static double ConstantValue(string source, string name, List<string> problems)
 {
     var match = Regex.Match(source, @"\bconst\s+\w+\s+" + name + @"\s*=\s*(\d+(?:\.\d+)?f?(?:\s*\*\s*\d+(?:\.\d+)?f?)*)\s*;");
@@ -623,7 +571,6 @@ static double ConstantValue(string source, string name, List<string> problems)
     return match.Groups[1].Value.Split('*').Aggregate(1d, (product, factor) => product * double.Parse(factor.Trim().TrimEnd('f'), CultureInfo.InvariantCulture));
 }
 
-// The number in group 1 of a pattern that must occur in the source (a literal that has no constant).
 static double LiteralValue(string source, string pattern, string what, List<string> problems)
 {
     var match = Regex.Match(source, pattern);
@@ -635,8 +582,6 @@ static double LiteralValue(string source, string pattern, string what, List<stri
     return double.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
 }
 
-// The numbers a text names, in order: digits (dates such as do not count) and the words two to ten.
-// "one" is left out on purpose, it is as often an article as a number.
 static List<double> TextNumbers(string text)
 {
     var words = new[] { "", "", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten" };
@@ -653,7 +598,6 @@ static void AddDifference(List<string> problems, string what, IReadOnlyList<doub
         problems.Add($"{what} names [{string.Join(", ", found)}] but its constants are [{string.Join(", ", expected)}]");
 }
 
-// The comment lines around the first line that holds the marker; null when the marker is not there.
 static string CommentBlock(string source, string marker)
 {
     var lines = source.Replace("\r\n", "\n").Split('\n');
@@ -665,7 +609,6 @@ static string CommentBlock(string source, string marker)
     return string.Join("\n", lines[first..(last + 1)]);
 }
 
-// A call from its marker to the closing `);`, for the log lines that continue over several lines; null when absent.
 static string Statement(string source, string marker)
 {
     var start = source.IndexOf(marker, StringComparison.Ordinal);
@@ -673,7 +616,6 @@ static string Statement(string source, string marker)
     return end < 0 ? null : source.Substring(start, end - start);
 }
 
-// `name=value` pairs of a log line ("maxEnergy=+50", "mood=4", "physicalDamage=-40%").
 static void AddLogDifferences(List<string> problems, string log, string statement, params (string Name, double Value)[] expected)
 {
     if (statement == null)
@@ -689,8 +631,6 @@ static void AddLogDifferences(List<string> problems, string log, string statemen
     }
 }
 
-// The texts of a FrierenLocalization row, in the order of the file: the string literals of the call `Row(key, ...)`
-// up to its closing bracket (the export removes the rows after it, so the next row cannot be the end).
 static List<string> RowTexts(string source, string key)
 {
     var texts = new List<string>();
@@ -712,8 +652,6 @@ static List<string> RowTexts(string source, string key)
     return texts;
 }
 
-// Each of the ten texts names the expected numbers. A language may say "2 each" once instead of twice and may add a
-// "1" for "one book" (allowBookCount), so the distinct values are compared.
 static void AddLocalizedDifferences(List<string> problems, string what, IReadOnlyList<string> texts, IReadOnlyList<double> expected, bool allowBookCount)
 {
     if (texts.Count != 10)

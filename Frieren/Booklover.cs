@@ -14,8 +14,7 @@ internal static class Booklover
     // Each native race assigns weight 100 to its ordinary individual traits.
     private static readonly string[] RaceKeys =
     {
-        "AFFECTER_Human", "AFFECTER_LizardMan", "AFFECTER_Elf", "AFFECTER_Lycan",
-        "AFFECTER_Dwarf", "AFFECTER_WhiteDemon", "AFFECTER_Tal"
+        "AFFECTER_Human", "AFFECTER_LizardMan", "AFFECTER_Elf", "AFFECTER_Lycan"
     };
 
     internal static bool HasTrait(IEntity owner)
@@ -34,7 +33,7 @@ internal static class Booklover
         if (existing != null && (existing.Type != AffecterType.Individual || existing.Rarity != Rarity.Common))
             throw new InvalidOperationException("Die Booklover-Traitkennung ist bereits inkompatibel belegt.");
 
-        // Preflight all seven native race pools before publishing the trait.
+        // Preflight all four native race pools before publishing the trait (0.4.38 dropped Dwarf, WhiteDemon and Tal).
         var updates = new List<(TraitTableData race, Il2CppStringArray keys, Il2CppStructArray<int> weights)>();
         foreach (var raceKey in RaceKeys)
         {
@@ -92,8 +91,6 @@ internal static class Booklover
                 AvailableIndividualTraits = template.AvailableIndividualTraits,
                 IndividualTraitWeights = template.IndividualTraitWeights,
                 AvaliableMainSkillTreeTypes = template.AvaliableMainSkillTreeTypes,
-                AvaliableSubSkillTreeTypes = template.AvaliableSubSkillTreeTypes,
-                SubSkillTreeWeights = template.SubSkillTreeWeights,
                 StrengthPerModifierMin = template.StrengthPerModifierMin,
                 StrengthPerModifierMax = template.StrengthPerModifierMax,
                 ConstitutionPerModifierMin = template.ConstitutionPerModifierMin,
