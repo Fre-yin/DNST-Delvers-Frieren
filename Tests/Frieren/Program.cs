@@ -95,6 +95,8 @@ Check(FrierenFixedTraitRules.OrderedFixedTraits.SequenceEqual(new[] { "AFFECTER_
 Check(FrierenFixedTraitRules.OrderedFixedTraits.Distinct().Count() == FrierenFixedTraitRules.OrderedFixedTraits.Count,
     "Frieren's fixed traits are distinct, as Core registration requires");
 
+Check(FrierenUniqueCandidateRules.BackgroundTraitMaxStack == -1, "the archmage trait is unstackable, so the effect bar shows no number");
+
 var saveIds = FrierenSaveIds.All;
 Check(saveIds.Count == 6 && saveIds.Distinct().Count() == 6
         && saveIds.All(id => id.Split(FrierenLegacyIds.CurrentPrefix).Length == 2),

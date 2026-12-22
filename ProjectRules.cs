@@ -124,6 +124,10 @@ internal static class FrierenUniqueCandidateRules
     internal const string ProfileKey = FrierenSaveIds.ProfileKey;
     internal const string BackgroundTraitKey = FrierenSaveIds.ArchmageTraitKey;
 
+    // Unstackable like the game's own background traits, so the effect bar shows no number. A trait stored with one stack loads
+    // unchanged: the game takes stored effects as they are and reads the limit only when an effect is added or removed.
+    internal const int BackgroundTraitMaxStack = -1;
+
     internal static bool IsUniqueCandidate(string profileKey, string backgroundTrait)
         => string.Equals(profileKey, ProfileKey, StringComparison.Ordinal)
             && string.Equals(backgroundTrait, BackgroundTraitKey, StringComparison.Ordinal);

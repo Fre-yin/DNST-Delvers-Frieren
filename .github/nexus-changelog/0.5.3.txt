@@ -1,0 +1,2 @@
+Frieren's archmage trait no longer shows a small 1 in the effect bar. Values and saves are unchanged.
+Still requires Delvers Core 0.5.4 or later.

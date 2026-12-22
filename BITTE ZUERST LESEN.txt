@@ -1,6 +1,6 @@
-DUNGEON SETTLERS DELVERS: FRIEREN 0.5.2
+DUNGEON SETTLERS DELVERS: FRIEREN 0.5.3
 
-Installiere zuerst Delvers Core 0.5.4. Frieren 0.5.2 gibt es nur für BepInEx und lädt nicht mit Core 0.5.3 oder älter. Sichere deine Spielstände vor dem Update und entferne die alte DungeonSettlersFrierenPortrait.dll aus BepInEx/plugins, Mods oder UserLibs. Ab 0.5.0 lernt Frieren ihren Zauber Zoltraak, auch in bestehenden Kampagnen. Ein damit gespeicherter Spielstand lässt sich mit Frieren 0.4.x oder ohne Frieren nicht mehr sauber laden. Ältere Spielstände werden beim Laden umgestellt und lassen sich nach dem Speichern nicht mehr mit Frieren 0.3.x laden.
+Installiere zuerst Delvers Core 0.5.4. Frieren 0.5.3 gibt es nur für BepInEx und lädt nicht mit Core 0.5.3 oder älter. Sichere deine Spielstände vor dem Update und entferne die alte DungeonSettlersFrierenPortrait.dll aus BepInEx/plugins, Mods oder UserLibs. Ab 0.5.0 lernt Frieren ihren Zauber Zoltraak, auch in bestehenden Kampagnen. Ein damit gespeicherter Spielstand lässt sich mit Frieren 0.4.x oder ohne Frieren nicht mehr sauber laden. Ältere Spielstände werden beim Laden umgestellt und lassen sich nach dem Speichern nicht mehr mit Frieren 0.3.x laden.
 
 BepInEx 6 Unity IL2CPP x64:
 - Beide Frieren-DLLs nach BepInEx/plugins/DungeonSettlersDelvers/

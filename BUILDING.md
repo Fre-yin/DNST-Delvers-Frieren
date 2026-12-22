@@ -10,7 +10,7 @@ $BepInExGameDir = Read-Host 'Pfad zur BepInEx-Spielkopie'
 pwsh -File .\Build-Release.ps1 -ValidateOnly -CoreSourceDir $CoreSourceDir -BepInExGameDir $BepInExGameDir
 ```
 
-Das Skript prüft die Core- und Frieren-Paketversion, restauriert offline über `NuGet.Config`, baut Frieren und den BepInEx-Adapter mit einem Projektverweis auf die separate Core-Quelle und führt die Frieren-Regeltests aus. Es prüft die beiden Frieren-DLLs, zwölf PNGs und drei Töne. Beim letzten Lauf am Stand 0.5.2 bestanden 129 Frieren-Prüfungen ohne Buildwarnungen oder Fehler. `-ValidateOnly` erstellt kein ZIP, installiert nichts und veröffentlicht nichts.
+Das Skript prüft die Core- und Frieren-Paketversion, restauriert offline über `NuGet.Config`, baut Frieren und den BepInEx-Adapter mit einem Projektverweis auf die separate Core-Quelle und führt die Frieren-Regeltests aus. Es prüft die beiden Frieren-DLLs, zwölf PNGs und drei Töne. Beim letzten Lauf am Stand 0.5.3 bestanden 134 Frieren-Prüfungen ohne Buildwarnungen oder Fehler. `-ValidateOnly` erstellt kein ZIP, installiert nichts und veröffentlicht nichts.
 
 Frieren enthält keine Core-DLL im Installationspaket. Die PNGs unter `Frieren/Assets/` sind die einzigen mitgelieferten Grafiken. Spiel- und Loader-Referenzen werden lokal über `GameReferences.props` gelesen und nicht verteilt.
 

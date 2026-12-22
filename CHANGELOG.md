@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3: 22.12.2026
+
+- Frierens Erzmagier steht in der Effektleiste jetzt ohne die kleine 1. Werte und Spielstände bleiben gleich.
+- Benötigt weiter Delvers Core 0.5.4 oder neuer.
+- Geprüft: 134 Frieren Prüfungen ohne Buildwarnungen, im Spiel zusammen mit Core 0.5.5.
+
 ## 0.5.2: 19.12.2026
 
 - Läuft mit Dungeon Settlers 0.4.41 (Update 4, Steam Build 27498443).

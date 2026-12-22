@@ -10,7 +10,7 @@ using FrierenPortrait;
 
 namespace DungeonSettlersDelvers.Frieren.BepInEx;
 
-[BepInPlugin(Id, "Dungeon Settlers Delvers: Frieren", "0.5.2")]
+[BepInPlugin(Id, "Dungeon Settlers Delvers: Frieren", "0.5.3")]
 [BepInProcess("DungeonSettlers.exe")]
 [BepInDependency(DelversCoreRuntime.BepInExPluginId, ">=0.5.4")]
 public sealed class FrierenPlugin : BasePlugin
