@@ -22,14 +22,14 @@ Das Paket enthält zwölf PNG Dateien und drei Töne: zwei Porträts, die Bilder
 
 ## Voraussetzungen und Installation
 
-1. Du brauchst Windows x64, Dungeon Settlers DS_B.0.4.41 mit der geprüften Signatur der Steam Version 27498443 und Delvers Core 0.5.4.
+1. Du brauchst Windows x64, Dungeon Settlers DS_B.0.4.42 (Steam Build 27594528) und Delvers Core 0.5.6. Für DS_B.0.4.41 passt Delvers Core 0.5.4 oder 0.5.5.
 2. Installiere BepInEx 6 für Unity IL2CPP x64 (getestet mit 6.0.0-be.788). Hast du bisher MelonLoader benutzt, entferne zuerst die alten Core- und Frieren-Dateien aus `Mods/` und `UserLibs/`.
 3. Falls du eine ältere Version von Frieren benutzt hast, entferne `DungeonSettlersFrierenPortrait.dll` aus `BepInEx/plugins/`, `Mods/` oder `UserLibs/`.
 4. Sichere deine Spielstände und entpacke das passende ZIP in den Spielordner. Bei BepInEx liegen beide DLLs danach in `BepInEx/plugins/DungeonSettlersDelvers/` und die Bilder und Töne im Unterordner `Frieren/`.
 
 Ab 0.4.0 tragen Frierens gespeicherte Keys ein neues Präfix. Ältere Spielstände stellt Frieren beim Laden automatisch um. Sobald du einen Spielstand mit 0.4.0 gespeichert hast, lässt er sich mit Frieren 0.3.x nicht mehr vollständig laden. Ab 0.5.0 steht Zoltraak im Spielstand. Ein so gespeicherter Spielstand lässt sich mit Frieren 0.4.x oder ohne Frieren nicht mehr sauber laden, und Core sperrt dann das Speichern.
 
-Extended Hotbar ist optional. Für DS_B.0.4.41 brauchst du 1.0.4. Mit 1.0.2 wurden auf DS_B.0.4.29 normale Kampagnen zusammen mit Core und Frieren unter beiden Loadern geladen. Andere Kombinationen von Mods wurden damit nicht allgemein bestätigt.
+Extended Hotbar ist optional. Für DS_B.0.4.42 brauchst du 1.0.5, für DS_B.0.4.41 1.0.4. Mit 1.0.2 wurden auf DS_B.0.4.29 normale Kampagnen zusammen mit Core und Frieren unter beiden Loadern geladen. Andere Kombinationen von Mods wurden damit nicht allgemein bestätigt.
 
 ## Prüfung und Rechte
 

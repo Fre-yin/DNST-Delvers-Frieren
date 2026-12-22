@@ -22,14 +22,14 @@ The package includes twelve PNG files and three sounds: two portraits, the image
 
 ## Requirements and installation
 
-1. You need Windows x64, Dungeon Settlers DS_B.0.4.41 with the verified signature of Steam build 27498443, and Delvers Core 0.5.4.
+1. You need Windows x64, Dungeon Settlers DS_B.0.4.42 (Steam build 27594528), and Delvers Core 0.5.6. For DS_B.0.4.41, use Delvers Core 0.5.4 or 0.5.5.
 2. Install BepInEx 6 for Unity IL2CPP x64 (tested with 6.0.0-be.788). If you used MelonLoader before, first remove the old Core and Frieren files from `Mods/` and `UserLibs/`.
 3. If you used an older version of Frieren, remove `DungeonSettlersFrierenPortrait.dll` from `BepInEx/plugins/`, `Mods/`, or `UserLibs/`.
 4. Back up your saves and extract the ZIP into the game folder. With BepInEx, both DLLs go in `BepInEx/plugins/DungeonSettlersDelvers/`, with the images and sounds in its `Frieren/` subfolder.
 
 From 0.4.0 on, Frieren's saved keys use a new prefix. Frieren converts older saves automatically when they load. Once you save with 0.4.0, the save no longer loads completely with Frieren 0.3.x. From 0.5.0 on, the save holds Zoltraak. Such a save no longer loads cleanly with Frieren 0.4.x or without Frieren, and Core then blocks saving.
 
-Extended Hotbar is optional. DS_B.0.4.41 needs 1.0.4. With 1.0.2, normal campaigns loaded together with Core and Frieren on DS_B.0.4.29 under both loaders. This does not confirm compatibility with every other combination of mods.
+Extended Hotbar is optional. DS_B.0.4.42 needs 1.0.5, DS_B.0.4.41 needs 1.0.4. With 1.0.2, normal campaigns loaded together with Core and Frieren on DS_B.0.4.29 under both loaders. This does not confirm compatibility with every other combination of mods.
 
 ## Testing and rights
 
